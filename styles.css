@@ -1,0 +1,1698 @@
+:root {
+  /* Jerarquía de 3 niveles de elevación tipo IDE */
+  --bg-base: #0B1120;
+  --bg-surface: #111827;
+  --bg-elevated: #1E293B;
+  --bg-editor: #0D1322;
+
+  /* Bordes sutiles y texto */
+  --border: rgba(148, 163, 184, 0.15);
+  --border-strong: rgba(148, 163, 184, 0.28);
+  --text: #E2E8F0;
+  --muted: #94A3B8;
+
+  /* Acentos de plataforma diferenciados (sin chocar con rojo/verde semántico) */
+  --mega: #0891B2;
+  --mega-bright: #22D3EE;
+  --mega-glow: rgba(8, 145, 178, 0.36);
+
+  --pico: #DB2777;
+  --pico-bright: #F472B6;
+  --pico-glow: rgba(219, 39, 119, 0.34);
+
+  --accent: #38BDF8;
+
+  /* Colores semánticos de acciones */
+  --positive: #10B981;
+  --positive-hover: #059669;
+  --warning: #F59E0B;
+  --danger: #EF4444;
+  --danger-hover: #DC2626;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg-base);
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+body[data-view="overview"],
+body[data-view="platform"] {
+  overflow: hidden;
+  height: 100vh;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==========================================================================
+   PORTADA 3D Y ESPACIADO EQUILIBRADO
+   ========================================================================== */
+
+.stage-3d {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: radial-gradient(circle at 50% 42%, #14223D 0%, #0B1120 64%, #060A14 100%);
+  transition: opacity 0.55s var(--ease-out-expo), transform 0.55s var(--ease-out-expo), visibility 0.55s;
+}
+
+body[data-view="lab"] .stage-3d {
+  opacity: 0;
+  transform: scale(1.04);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+#webgl-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+.stage-topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.95rem 1.75rem;
+  pointer-events: none;
+}
+
+.stage-topbar > * {
+  pointer-events: auto;
+}
+
+.brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.42rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(17, 24, 39, 0.8);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.brand-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--positive);
+  box-shadow: 0 0 10px var(--positive);
+}
+
+.brand-sep {
+  color: var(--border-strong);
+}
+
+.brand-sub {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.btn-ghost {
+  background: rgba(17, 24, 39, 0.8);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  backdrop-filter: blur(12px);
+  border-radius: 999px;
+  padding: 0.46rem 1rem;
+  font-size: 0.83rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-ghost:hover {
+  border-color: var(--accent);
+  background: var(--bg-elevated);
+}
+
+body[data-view="platform"] .btn-ghost {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Encabezado central más compacto para dar aire a las etiquetas 3D */
+.hero-copy {
+  position: absolute;
+  top: 3.55rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  text-align: center;
+  max-width: 640px;
+  width: calc(100% - 2rem);
+  pointer-events: none;
+  transition: opacity 0.42s var(--ease-out-expo), transform 0.5s var(--ease-out-expo);
+}
+
+body[data-view="platform"] .hero-copy {
+  opacity: 0;
+  transform: translate(-50%, -22px) scale(0.97);
+}
+
+.eyebrow {
+  display: inline-block;
+  padding: 0.22rem 0.72rem;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: var(--accent);
+  font-size: 0.69rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  margin-bottom: 0.45rem;
+}
+
+.hero-copy h1 {
+  margin: 0;
+  font-size: clamp(1.45rem, 2.6vw, 2.15rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  background: linear-gradient(180deg, #FFFFFF 0%, #CBD5E1 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero-copy p {
+  margin: 0.4rem auto 0;
+  color: var(--muted);
+  font-size: clamp(0.84rem, 1.15vw, 0.94rem);
+  line-height: 1.45;
+  max-width: 540px;
+}
+
+.hero-copy strong {
+  color: var(--text);
+}
+
+/* Tarjetas inferiores con holgura inferior garantizada */
+.platform-dock {
+  position: absolute;
+  bottom: clamp(1.25rem, 2.8vh, 2rem);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  width: min(800px, calc(100% - 2.5rem));
+  transition: opacity 0.42s var(--ease-out-expo), transform 0.5s var(--ease-out-expo);
+}
+
+body[data-view="platform"] .platform-dock {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 36px) scale(0.96);
+}
+
+.platform-card {
+  text-align: left;
+  background: rgba(17, 24, 39, 0.84);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0.9rem 1.15rem;
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 0.28s var(--ease-out-expo), border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.platform-card:hover,
+.platform-card.is-hovered {
+  transform: translateY(-4px);
+  background: rgba(30, 41, 59, 0.88);
+}
+
+.card-arduino:hover,
+.card-arduino.is-hovered {
+  border-color: var(--mega-bright);
+  box-shadow: 0 12px 30px -10px var(--mega-glow);
+}
+
+.card-raspberry:hover,
+.card-raspberry.is-hovered {
+  border-color: var(--pico-bright);
+  box-shadow: 0 12px 30px -10px var(--pico-glow);
+}
+
+.platform-card-top {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.32rem;
+}
+
+.platform-indicator {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.platform-indicator.mega {
+  background: var(--mega-bright);
+  box-shadow: 0 0 8px var(--mega);
+}
+
+.platform-indicator.pico {
+  background: var(--pico-bright);
+  box-shadow: 0 0 8px var(--pico);
+}
+
+.platform-tag {
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.platform-card h2 {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+}
+
+.platform-card p {
+  margin: 0.28rem 0 0.65rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.38;
+}
+
+.platform-card-cta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.card-arduino .cta-arrow {
+  color: var(--mega-bright);
+}
+
+.card-raspberry .cta-arrow {
+  color: var(--pico-bright);
+}
+
+.board-inspect-hud {
+  position: absolute;
+  left: 1.75rem;
+  bottom: 1.6rem;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(14px);
+  transition: opacity 0.4s var(--ease-out-expo), transform 0.4s var(--ease-out-expo);
+}
+
+body[data-view="platform"] .board-inspect-hud {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.btn-back-3d {
+  background: rgba(17, 24, 39, 0.9);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  backdrop-filter: blur(12px);
+  padding: 0.5rem 0.95rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-back-3d:hover {
+  border-color: var(--accent);
+  background: var(--bg-elevated);
+}
+
+.inspect-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(17, 24, 39, 0.72);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(10px);
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.hint-icon {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   MENÚ DESPLEGABLE 3D DE PROYECTOS
+   ========================================================================== */
+
+.platform-menu {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(520px, 48vw);
+  z-index: 10;
+  background: rgba(17, 24, 39, 0.94);
+  backdrop-filter: blur(22px);
+  border-left: 1px solid var(--border-strong);
+  box-shadow: -24px 0 60px rgba(2, 6, 23, 0.75);
+  transform: translateX(104%);
+  opacity: 0;
+  transition: transform 0.58s var(--ease-out-expo), opacity 0.42s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+body[data-view="platform"] .platform-menu {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+body[data-platform="arduino"] .platform-menu {
+  border-left-color: rgba(34, 211, 238, 0.35);
+}
+
+body[data-platform="raspberry"] .platform-menu {
+  border-left-color: rgba(244, 114, 182, 0.35);
+}
+
+.platform-menu-inner {
+  padding: 1.35rem 1.6rem 1.8rem;
+  overflow-y: auto;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.menu-nav-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.btn-menu-back {
+  background: var(--bg-elevated);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.42rem 0.85rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-menu-back:hover {
+  border-color: var(--accent);
+}
+
+.platform-switcher {
+  display: inline-flex;
+  background: var(--bg-base);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.18rem;
+  gap: 0.2rem;
+}
+
+.switch-pill {
+  background: transparent;
+  color: var(--muted);
+  border: none;
+  border-radius: 999px;
+  padding: 0.32rem 0.82rem;
+  font-size: 0.77rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.switch-pill.active[data-switch-platform="arduino"] {
+  background: var(--mega);
+  color: #fff;
+}
+
+.switch-pill.active[data-switch-platform="raspberry"] {
+  background: var(--pico);
+  color: #fff;
+}
+
+.menu-platform-header h2 {
+  margin: 0.5rem 0 0.3rem;
+  font-size: 1.4rem;
+}
+
+.menu-platform-header p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.spec-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+}
+
+.spec-chip {
+  font-size: 0.73rem;
+  padding: 0.22rem 0.58rem;
+  border-radius: 6px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: #CBD5E1;
+}
+
+.menu-search-input,
+.sidebar-search {
+  width: 100%;
+  background: var(--bg-base);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 0.52rem 0.78rem;
+  font-size: 0.82rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.menu-search-input:focus,
+.sidebar-search:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.18);
+}
+
+.menu-divider {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.71rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.menu-project-list {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.menu-proj-card {
+  width: 100%;
+  text-align: left;
+  background: var(--bg-base);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 0.9rem 1rem;
+  color: var(--text);
+  cursor: pointer;
+  display: grid;
+  gap: 0.38rem;
+  opacity: 0;
+  transform: translateX(22px);
+  animation: slideInProject 0.42s var(--ease-out-expo) forwards;
+  animation-delay: var(--stagger, 0ms);
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+@keyframes slideInProject {
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.menu-proj-card:hover {
+  background: var(--bg-elevated);
+  transform: translateX(-2px);
+}
+
+body[data-platform="arduino"] .menu-proj-card:hover {
+  border-color: var(--mega-bright);
+}
+
+body[data-platform="raspberry"] .menu-proj-card:hover {
+  border-color: var(--pico-bright);
+}
+
+.menu-proj-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.menu-proj-index {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--mega-bright);
+}
+
+body[data-platform="raspberry"] .menu-proj-index {
+  color: var(--pico-bright);
+}
+
+.menu-proj-tags {
+  display: flex;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+}
+
+.menu-proj-tag {
+  font-size: 0.69rem;
+  padding: 0.12rem 0.46rem;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.menu-proj-card h3 {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.menu-proj-card p {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.menu-proj-open {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--mega-bright);
+  margin-top: 0.15rem;
+}
+
+body[data-platform="raspberry"] .menu-proj-open {
+  color: var(--pico-bright);
+}
+
+/* ==========================================================================
+   LABORATORIO DE PROYECTOS (3 NIVELES DE ELEVACIÓN + SEMÁNTICA)
+   ========================================================================== */
+
+.lab-workspace {
+  min-height: 100vh;
+  background: var(--bg-base);
+}
+
+header.lab-header {
+  padding: 0.9rem 1.75rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-surface);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+header.lab-header h1 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+header.lab-header p {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.lab-header-nav {
+  display: flex;
+  gap: 0.55rem;
+  align-items: center;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  min-height: calc(100vh - 73px);
+}
+
+/* Barra lateral escalable con buscador, etiquetas y acordeones */
+.sidebar {
+  border-right: 1px solid var(--border);
+  padding: 1rem;
+  background: var(--bg-surface);
+  max-height: calc(100vh - 73px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.sidebar-head {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.sidebar h2 {
+  margin: 0;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+}
+
+.sidebar-filters {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.filter-chip {
+  background: var(--bg-base);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.24rem 0.62rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filter-chip:hover {
+  color: var(--text);
+  background: var(--bg-elevated);
+}
+
+.filter-chip.active {
+  background: var(--bg-elevated);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.tag-filter-bar {
+  display: flex;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+}
+
+.tag-chip {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.16rem 0.48rem;
+  font-size: 0.7rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.tag-chip:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.tag-chip.active {
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--accent);
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+/* Acordeones por Materia / Semestre */
+.project-groups {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.course-accordion {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(11, 17, 32, 0.55);
+  overflow: hidden;
+}
+
+.course-accordion summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #CBD5E1;
+  background: rgba(30, 41, 59, 0.45);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  user-select: none;
+}
+
+.course-accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+.course-count {
+  font-size: 0.7rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  color: var(--muted);
+}
+
+.course-list,
+#project-list {
+  list-style: none;
+  padding: 0.5rem;
+  margin: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.course-list button,
+#project-list button {
+  width: 100%;
+  text-align: left;
+  background: var(--bg-surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.6rem 0.72rem;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.course-list button:hover,
+#project-list button:hover {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+}
+
+.course-list button.active,
+#project-list button.active {
+  background: var(--bg-elevated);
+  border-color: var(--accent);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.proj-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 0.4rem;
+}
+
+.proj-item-title {
+  font-size: 0.83rem;
+  font-weight: 600;
+  line-height: 1.32;
+}
+
+.proj-item-sub {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.71rem;
+  color: var(--muted);
+  margin-top: 0.24rem;
+}
+
+.dot-mini {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.dot-mini.mega {
+  background: var(--mega-bright);
+}
+
+.dot-mini.pico {
+  background: var(--pico-bright);
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.btn-draft-toggle {
+  width: 100%;
+  background: transparent;
+  color: var(--muted);
+  border: 1px dashed var(--border-strong);
+  border-radius: 8px;
+  padding: 0.42rem 0.65rem;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.btn-draft-toggle:hover {
+  color: var(--warning);
+  border-color: var(--warning);
+}
+
+/* Contenido principal del proyecto */
+.content {
+  padding: 1.25rem 1.75rem 1.6rem;
+  display: grid;
+  gap: 0.9rem;
+  align-content: start;
+}
+
+.header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.proj-badges-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.header-row h2 {
+  margin: 0.38rem 0 0;
+  font-size: 1.38rem;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.badge.pico {
+  background: var(--pico);
+}
+
+.badge.mega {
+  background: var(--mega);
+}
+
+.meta-pill {
+  font-size: 0.74rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.draft-pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #FBBF24;
+}
+
+#proj-desc {
+  margin: 0;
+  color: #CBD5E1;
+  font-size: 0.9rem;
+  line-height: 1.48;
+}
+
+/* Banner ámbar de aviso inteligente para Web Serial */
+.warning-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.65rem 0.95rem;
+  border-radius: 10px;
+  background: rgba(245, 158, 11, 0.11);
+  border: 1px solid rgba(245, 158, 11, 0.38);
+  color: #FDE68A;
+  font-size: 0.83rem;
+  line-height: 1.42;
+}
+
+.warning-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--warning);
+  flex-shrink: 0;
+}
+
+/* Botonera y sistema de colores semánticos */
+.downloads-wrap,
+.actions,
+.downloads {
+  display: flex;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+button,
+.dl-link {
+  background: var(--bg-elevated);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.55rem 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  font-size: 0.85rem;
+  transition: background 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+}
+
+button:hover:not(:disabled),
+.dl-link:hover {
+  border-color: var(--border-strong);
+  background: #273549;
+}
+
+button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+/* Verde esmeralda reservado a acciones positivas (Ejecutar, Cargar .hex, Conectar) */
+button.btn-positive {
+  background: var(--positive);
+  color: #04261C;
+  border-color: transparent;
+  font-weight: 700;
+}
+
+button.btn-positive:hover:not(:disabled) {
+  background: var(--positive-hover);
+  color: #FFFFFF;
+}
+
+/* Rojo reservado exclusivamente a Detener / Desconectar / Limpiar */
+button.btn-danger,
+button.danger {
+  background: var(--danger);
+  color: #FFFFFF;
+  border-color: transparent;
+}
+
+button.btn-danger:hover:not(:disabled),
+button.danger:hover:not(:disabled) {
+  background: var(--danger-hover);
+}
+
+button.btn-danger-outline {
+  background: transparent;
+  color: #FCA5A5;
+  border: 1px solid rgba(239, 68, 68, 0.38);
+}
+
+button.btn-danger-outline:hover:not(:disabled) {
+  background: var(--danger);
+  color: #FFFFFF;
+  border-color: var(--danger);
+}
+
+.btn-3d-home {
+  background: rgba(56, 189, 248, 0.15);
+  color: var(--accent);
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+.btn-3d-home:hover {
+  background: rgba(56, 189, 248, 0.25);
+}
+
+.btn-small {
+  padding: 0.3rem 0.65rem;
+  font-size: 0.78rem;
+}
+
+.btn-tiny {
+  padding: 0.24rem 0.55rem;
+  font-size: 0.74rem;
+}
+
+.dl-link.is-missing {
+  opacity: 0.55;
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+.progress-wrap {
+  height: 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: var(--positive);
+  transition: width 0.15s;
+}
+
+/* ==========================================================================
+   TARJETAS PRINCIPALES: CÓDIGO TOKYO NIGHT + PESTAÑAS DE DOCUMENTACIÓN
+   ========================================================================== */
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 1rem;
+  align-items: stretch;
+}
+
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.95rem;
+  border-bottom: 1px solid var(--border);
+  background: rgba(30, 41, 59, 0.35);
+  flex-wrap: wrap;
+}
+
+.card-title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.card-head h3 {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.lang-pill {
+  font-size: 0.7rem;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  padding: 0.12rem 0.45rem;
+  border-radius: 5px;
+  background: var(--bg-elevated);
+  color: var(--accent);
+  border: 1px solid var(--border);
+}
+
+/* Editor de código con resaltado Tokyo Night y numeración de líneas */
+.code-editor-scroll {
+  background: var(--bg-editor);
+  overflow: auto;
+  max-height: 450px;
+  min-height: 320px;
+  flex: 1;
+}
+
+.code-viewer {
+  padding: 0.75rem 0;
+  font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.83rem;
+  line-height: 1.58;
+  color: #C0CAF5;
+  min-width: max-content;
+}
+
+.code-line {
+  display: flex;
+  padding: 0 1rem 0 0;
+}
+
+.code-line:hover {
+  background: rgba(30, 41, 59, 0.42);
+}
+
+.line-num {
+  width: 3.1rem;
+  padding-right: 0.85rem;
+  text-align: right;
+  color: #4B5563;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.line-content {
+  white-space: pre;
+}
+
+/* Tokens Tokyo Night */
+.tok-keyword {
+  color: #BB9AF7;
+  font-weight: 600;
+}
+
+.tok-builtin {
+  color: #2AC3DE;
+}
+
+.tok-func {
+  color: #7AA2F7;
+}
+
+.tok-string {
+  color: #9ECE6A;
+}
+
+.tok-number {
+  color: #FF9E64;
+}
+
+.tok-comment {
+  color: #64748B;
+  font-style: italic;
+}
+
+.tok-preproc {
+  color: #F7768E;
+}
+
+/* Pestañas del panel derecho (Esquema | Notas / BOM | Recursos) */
+.tabs-head {
+  padding: 0.45rem 0.8rem;
+}
+
+.doc-tabs {
+  display: flex;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+}
+
+.doc-tab {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid transparent;
+  border-radius: 7px;
+  padding: 0.34rem 0.68rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.doc-tab:hover {
+  color: var(--text);
+  background: rgba(30, 41, 59, 0.5);
+}
+
+.doc-tab.active {
+  background: var(--bg-elevated);
+  color: #FFFFFF;
+  border-color: var(--border-strong);
+}
+
+.schematic-toolbar {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.doc-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Superficie del esquema sin deslumbramiento blanco */
+.schematic-box {
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 320px;
+  flex: 1;
+  background: var(--bg-surface);
+}
+
+.schematic-frame {
+  width: 100%;
+  display: grid;
+  place-items: center;
+  padding: 0.85rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  cursor: zoom-in;
+  transition: background 0.22s ease, border-color 0.22s ease;
+}
+
+/* Fondo gris claro suave (#E2E8F0) por defecto para integrar diagramas blancos sin flashazo */
+.schematic-box[data-bg="soft"] .schematic-frame {
+  background: #E2E8F0;
+}
+
+.schematic-box[data-bg="soft"] .schematic-frame img {
+  mix-blend-mode: multiply;
+}
+
+/* Modo atenuado intermedio */
+.schematic-box[data-bg="dim"] .schematic-frame {
+  background: #CBD5E1;
+}
+
+.schematic-box[data-bg="dim"] .schematic-frame img {
+  filter: brightness(0.94) contrast(1.03);
+}
+
+/* Modo oscuro para esquemas transparentes o SVG oscuros */
+.schematic-box[data-bg="dark"] .schematic-frame,
+.schematic-box[data-is-placeholder="true"] .schematic-frame {
+  background: #0B1120;
+}
+
+.schematic-box[data-is-placeholder="true"] .schematic-frame img {
+  mix-blend-mode: normal;
+  filter: none;
+}
+
+.schematic-frame img {
+  max-width: 100%;
+  max-height: 330px;
+  border-radius: 6px;
+  display: block;
+}
+
+.schematic-zoom-hint {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+/* Contenido de pestañas Notas (Markdown) y Recursos */
+.markdown-body,
+.resources-body {
+  padding: 1.1rem 1.2rem;
+  overflow-y: auto;
+  max-height: 430px;
+  font-size: 0.87rem;
+  line-height: 1.58;
+  color: #CBD5E1;
+}
+
+.markdown-body h3 {
+  margin: 0 0 0.45rem;
+  font-size: 0.98rem;
+  color: #F8FAFC;
+}
+
+.markdown-body h3:not(:first-child),
+.markdown-body h4 {
+  margin: 1rem 0 0.4rem;
+  font-size: 0.92rem;
+  color: #F8FAFC;
+}
+
+.markdown-body p {
+  margin: 0 0 0.65rem;
+}
+
+.md-list {
+  margin: 0 0 0.75rem;
+  padding-left: 1.25rem;
+}
+
+.md-list li {
+  margin-bottom: 0.3rem;
+}
+
+.md-inline-code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.8rem;
+  padding: 0.1rem 0.38rem;
+  border-radius: 5px;
+  background: var(--bg-elevated);
+  color: var(--mega-bright);
+}
+
+.resource-list {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.resource-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 9px;
+  background: var(--bg-base);
+  border: 1px solid var(--border);
+}
+
+.resource-info strong {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+.resource-info span {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.muted-note {
+  color: var(--muted);
+  font-size: 0.82rem;
+  margin-top: 0.85rem;
+}
+
+/* ==========================================================================
+   MONITOR SERIE / CONSOLA COLAPSABLE
+   ========================================================================== */
+
+.console-card {
+  transition: border-color 0.2s ease;
+}
+
+.console-head {
+  padding: 0.48rem 0.95rem;
+}
+
+.console-toggle-btn {
+  background: transparent;
+  border: none;
+  color: var(--text);
+  padding: 0.2rem 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.console-toggle-btn:hover {
+  background: transparent !important;
+  color: #FFFFFF;
+}
+
+.console-chevron {
+  font-size: 0.72rem;
+  color: var(--accent);
+  transition: transform 0.22s ease;
+}
+
+.console-card:not(.is-collapsed) .console-chevron {
+  transform: rotate(180deg);
+}
+
+.console-status {
+  font-size: 0.71rem;
+  font-weight: 600;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+.console-status.is-live {
+  background: rgba(16, 185, 129, 0.16);
+  color: #34D399;
+  border-color: rgba(16, 185, 129, 0.4);
+}
+
+.console-card.is-collapsed .console-body {
+  display: none;
+}
+
+.console-card.is-collapsed .console-head {
+  border-bottom: none;
+}
+
+.console-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.baud-select {
+  background: var(--bg-base);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.76rem;
+}
+
+.serial-send-row {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.55rem 0.95rem;
+  background: var(--bg-base);
+  border-bottom: 1px solid var(--border);
+}
+
+.serial-send-row input {
+  flex: 1;
+  background: var(--bg-surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 0.36rem 0.65rem;
+  font-size: 0.82rem;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.console {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  background: #060A14;
+  color: #34D399;
+  min-height: 145px;
+  max-height: 220px;
+  overflow: auto;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+/* ==========================================================================
+   LIGHTBOX DE ESQUEMAS (PANTALLA COMPLETA CON ZOOM Y ARRASTRE)
+   ========================================================================== */
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(6, 10, 20, 0.92);
+  backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+}
+
+.lightbox-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1.25rem;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.lightbox-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.lightbox-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.lb-zoom-label {
+  min-width: 3.2rem;
+  text-align: center;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.lightbox-stage {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.lightbox-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.lightbox-stage[data-bg="soft"] {
+  background: #CBD5E1;
+}
+
+.lightbox-stage[data-bg="dim"] {
+  background: #94A3B8;
+}
+
+.lightbox-stage[data-bg="dark"] {
+  background: #0B1120;
+}
+
+#lightbox-img {
+  max-width: 88vw;
+  max-height: 82vh;
+  transform-origin: center center;
+  transition: transform 0.06s linear;
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+/* Scrollbars limpias */
+*::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 99px;
+}
+
+/* ==========================================================================
+   VERSIÓN MÓVIL Y TABLET (VISTA LIGERA SIN RECORTES)
+   ========================================================================== */
+
+@media (max-width: 960px) {
+  .layout,
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    max-height: none;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .platform-menu {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 64vh;
+    border-left: none;
+    border-top: 1px solid var(--border-strong);
+    border-radius: 18px 18px 0 0;
+    transform: translateY(104%);
+  }
+
+  body[data-view="platform"] .platform-menu {
+    transform: translateY(0);
+  }
+
+  .board-inspect-hud {
+    top: 4rem;
+    bottom: auto;
+    left: 1rem;
+  }
+
+  .inspect-hint {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  body[data-view="overview"] {
+    overflow-y: auto;
+    height: auto;
+    min-height: 100vh;
+  }
+
+  body[data-view="overview"] .stage-3d {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-bottom: 1.25rem;
+  }
+
+  body[data-view="overview"] .stage-topbar {
+    position: relative;
+    padding: 0.85rem 1rem;
+  }
+
+  body[data-view="overview"] .hero-copy {
+    position: relative;
+    top: auto;
+    left: auto;
+    transform: none;
+    margin: 0.5rem auto 11rem;
+    padding: 0 1rem;
+  }
+
+  body[data-view="overview"] .platform-dock {
+    position: relative;
+    bottom: auto;
+    left: auto;
+    transform: none;
+    grid-template-columns: 1fr;
+    margin: 0 auto;
+    width: calc(100% - 1.75rem);
+  }
+
+  .content {
+    padding: 1rem;
+  }
+}

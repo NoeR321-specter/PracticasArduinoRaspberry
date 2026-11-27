@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio de Proyectos | Arduino Mega &amp; Raspberry Pi Pico W</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body data-view="overview" data-platform="">
+
+  <!-- ==================== ESCENA DE INICIO 3D ==================== -->
+  <section id="home-3d-stage" class="stage-3d" aria-label="Selección de plataforma en 3D">
+    <canvas id="webgl-canvas"></canvas>
+
+    <!-- Barra superior flotante -->
+    <div class="stage-topbar">
+      <div class="brand-pill">
+        <span class="brand-dot"></span>
+        <span>Portafolio &amp; Laboratorio</span>
+        <span class="brand-sep">/</span>
+        <span class="brand-sub">Hardware 3D</span>
+      </div>
+      <button id="btn-skip-to-lab" class="btn-ghost" type="button">
+        Ir al Laboratorio completo →
+      </button>
+    </div>
+
+    <!-- Encabezado compacto con mayor aire respecto a las placas 3D -->
+    <div id="hero-copy" class="hero-copy">
+      <span class="eyebrow">SELECCIONA LA PLATAFORMA DE DESARROLLO</span>
+      <h1>Laboratorio Interactivo de Electrónica</h1>
+      <p>
+        Haz clic sobre la placa <strong>Arduino</strong> o <strong>Raspberry Pi</strong>
+        para explorar prácticas, esquemas, notas técnicas y carga directa por USB.
+      </p>
+    </div>
+
+    <!-- Controles de inspección cuando una placa está enfocada -->
+    <div id="board-inspect-hud" class="board-inspect-hud" aria-hidden="true">
+      <button id="btn-back-overview" class="btn-back-3d" type="button">
+        ← Cambiar plataforma
+      </button>
+      <div class="inspect-hint">
+        <span class="hint-icon">↻</span>
+        <span>Arrastra la placa para inspeccionarla en 360°</span>
+      </div>
+    </div>
+
+    <!-- Selector inferior de plataformas con margen seguro -->
+    <div id="platform-dock" class="platform-dock">
+      <button class="platform-card card-arduino" data-select-platform="arduino" type="button">
+        <div class="platform-card-top">
+          <span class="platform-indicator mega"></span>
+          <span class="platform-tag">8-bit AVR • C++ / .hex</span>
+        </div>
+        <h2>Arduino Mega 2560</h2>
+        <p>Carga directa de binarios compilados (.hex) por protocolo STK500v2 desde el navegador.</p>
+        <div class="platform-card-cta">
+          <span id="count-arduino">15 prácticas</span>
+          <span class="cta-arrow">Explorar prácticas →</span>
+        </div>
+      </button>
+
+      <button class="platform-card card-raspberry" data-select-platform="raspberry" type="button">
+        <div class="platform-card-top">
+          <span class="platform-indicator pico"></span>
+          <span class="platform-tag">RP2040 Wi-Fi • MicroPython</span>
+        </div>
+        <h2>Raspberry Pi Pico W</h2>
+        <p>Ejecución en tiempo real en RAM y guardado directo como main.py mediante Web Serial REPL.</p>
+        <div class="platform-card-cta">
+          <span id="count-raspberry">1 práctica</span>
+          <span class="cta-arrow">Explorar prácticas →</span>
+        </div>
+      </button>
+    </div>
+
+    <!-- Menú desplegable lateral de proyectos -->
+    <aside id="platform-menu" class="platform-menu" aria-hidden="true">
+      <div class="platform-menu-inner">
+        <div class="menu-nav-row">
+          <button id="btn-menu-back" class="btn-menu-back" type="button">
+            ← Plataformas
+          </button>
+          <div class="platform-switcher" role="tablist" aria-label="Cambiar plataforma">
+            <button class="switch-pill" data-switch-platform="arduino" type="button">
+              Arduino
+            </button>
+            <button class="switch-pill" data-switch-platform="raspberry" type="button">
+              Raspberry Pi
+            </button>
+          </div>
+        </div>
+
+        <div class="menu-platform-header">
+          <span id="menu-platform-badge" class="badge mega">Arduino Mega 2560</span>
+          <h2 id="menu-platform-title">Prácticas de Arduino</h2>
+          <p id="menu-platform-desc">
+            Selecciona una práctica para abrir su código fuente, esquema de conexiones y herramienta de carga.
+          </p>
+          <div id="menu-platform-specs" class="spec-chips"></div>
+        </div>
+
+        <div class="menu-search-wrap">
+          <input
+            id="menu-search"
+            class="menu-search-input"
+            type="search"
+            placeholder="Filtrar por número, sensor o tema (ej. PWM, Servo, LCD)..."
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="menu-divider">
+          <span>PRÁCTICAS PUBLICADAS</span>
+          <span id="menu-project-counter">0</span>
+        </div>
+
+        <div id="menu-project-list" class="menu-project-list"></div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- ==================== LABORATORIO DE PROYECTOS ==================== -->
+  <div id="lab-workspace" class="lab-workspace" aria-hidden="true">
+    <header class="lab-header">
+      <div class="lab-header-left">
+        <h1>Laboratorio de Proyectos</h1>
+        <p>Código resaltado, esquemas interactivos, notas y carga directa por USB</p>
+      </div>
+      <div class="lab-header-nav">
+        <button id="btn-return-menu" class="secondary btn-nav" type="button">
+          ☰ Menú de Plataforma
+        </button>
+        <button id="btn-return-3d" class="btn-nav btn-3d-home" type="button">
+          ✦ Inicio 3D
+        </button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- Barra lateral con buscador, etiquetas y acordeón por Materia/Semestre -->
+      <aside class="sidebar">
+        <div class="sidebar-head">
+          <h2>Catálogo de Tareas</h2>
+          <input
+            id="sidebar-search"
+            class="sidebar-search"
+            type="search"
+            placeholder="Buscar práctica, pin o etiqueta..."
+            autocomplete="off"
+          />
+          <div class="sidebar-filters" id="sidebar-filters">
+            <button class="filter-chip active" data-filter="all" type="button">Todas</button>
+            <button class="filter-chip" data-filter="arduino" type="button">Arduino</button>
+            <button class="filter-chip" data-filter="raspberry" type="button">Raspberry</button>
+          </div>
+          <div class="tag-filter-bar" id="sidebar-tag-filters" aria-label="Filtrar por etiqueta"></div>
+        </div>
+
+        <div id="project-groups" class="project-groups">
+          <ul id="project-list"></ul>
+        </div>
+
+        <div class="sidebar-footer">
+          <button id="btn-toggle-drafts" class="btn-draft-toggle hidden" type="button">
+            Mostrar borradores pendientes
+          </button>
+        </div>
+      </aside>
+
+      <!-- Área principal de trabajo del proyecto seleccionado -->
+      <section class="content" id="project-view">
+        <div class="header-row">
+          <div class="proj-heading-group">
+            <div class="proj-badges-row">
+              <span id="proj-board" class="badge"></span>
+              <span id="proj-course-meta" class="meta-pill"></span>
+              <span id="proj-draft-badge" class="draft-pill hidden">Borrador / Pendiente</span>
+            </div>
+            <h2 id="proj-title">Selecciona un proyecto</h2>
+          </div>
+
+          <div class="downloads-wrap">
+            <button id="btn-share-link" class="secondary btn-share" type="button" title="Copiar enlace directo a esta práctica">
+              🔗 Copiar enlace
+            </button>
+            <div class="downloads" id="proj-downloads"></div>
+          </div>
+        </div>
+
+        <p id="proj-desc"></p>
+
+        <!-- Aviso automático para navegadores sin Web Serial (Firefox, Safari, Móvil) -->
+        <div id="webserial-notice" class="warning-banner hidden" role="status">
+          <span class="warning-dot"></span>
+          <span>
+            <strong>Modo de solo lectura en este navegador:</strong> puedes revisar código, esquemas, notas y descargar archivos.
+            Para cargar por USB o usar el Monitor Serie, abre este enlace en <strong>Chrome, Edge u Opera desde una PC</strong>.
+          </span>
+        </div>
+
+        <div class="actions" id="proj-actions"></div>
+        <input id="local-hex-input" type="file" accept=".hex" class="hidden" />
+
+        <div id="progress-wrap" class="progress-wrap hidden">
+          <div id="progress-bar" class="progress-bar"></div>
+        </div>
+
+        <!-- Grilla principal: Código con sintaxis Tokyo Night | Pestañas Esquema / Notas / Recursos -->
+        <div class="grid-2">
+          <div class="card code-card">
+            <div class="card-head">
+              <div class="card-title-group">
+                <h3>Código fuente</h3>
+                <span id="code-lang-pill" class="lang-pill">C++</span>
+              </div>
+              <button id="btn-copy" class="secondary btn-small" type="button">Copiar código</button>
+            </div>
+            <div class="code-editor-scroll">
+              <div id="proj-code" class="code-viewer" role="region" aria-label="Código fuente"></div>
+            </div>
+          </div>
+
+          <div class="card docs-card">
+            <div class="card-head tabs-head">
+              <div class="doc-tabs" role="tablist" aria-label="Documentación del proyecto">
+                <button class="doc-tab active" data-doc-tab="esquema" role="tab" aria-selected="true" type="button">
+                  📐 Esquema
+                </button>
+                <button class="doc-tab" data-doc-tab="notas" role="tab" aria-selected="false" type="button">
+                  📝 Notas / BOM
+                </button>
+                <button class="doc-tab" data-doc-tab="recursos" role="tab" aria-selected="false" type="button">
+                  📦 Recursos
+                </button>
+              </div>
+              <div id="schematic-toolbar" class="schematic-toolbar">
+                <button id="btn-schematic-bg" class="secondary btn-tiny" type="button" title="Alternar contraste de fondo del esquema">
+                  🌗 Fondo: Suave
+                </button>
+                <button id="btn-open-lightbox" class="secondary btn-tiny" type="button" title="Ver en pantalla completa con zoom">
+                  🔍 Ampliar
+                </button>
+              </div>
+            </div>
+
+            <!-- Pestaña 1: Esquema de conexiones -->
+            <div id="tab-panel-esquema" class="doc-panel active">
+              <div id="schematic-surface" class="schematic-box" data-bg="soft">
+                <div class="schematic-frame" id="schematic-click-target" title="Haz clic para abrir visor con zoom y arrastre">
+                  <img id="proj-schematic" alt="Esquema del proyecto" />
+                </div>
+                <span class="schematic-zoom-hint">Clic en la imagen para hacer zoom e inspeccionar cables</span>
+              </div>
+            </div>
+
+            <!-- Pestaña 2: Notas / README Markdown -->
+            <div id="tab-panel-notas" class="doc-panel hidden">
+              <div id="proj-notes-body" class="markdown-body"></div>
+            </div>
+
+            <!-- Pestaña 3: Recursos y entregables -->
+            <div id="tab-panel-recursos" class="doc-panel hidden">
+              <div id="proj-resources-body" class="resources-body"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Monitor Serie / Consola Colapsable (compacto por defecto) -->
+        <div id="console-card" class="card console-card is-collapsed">
+          <div class="card-head console-head" id="console-toggle-bar">
+            <button id="btn-toggle-console" class="console-toggle-btn" type="button" aria-expanded="false">
+              <span id="console-chevron" class="console-chevron">▲</span>
+              <span>Monitor Serie / Consola</span>
+              <span id="console-status-pill" class="console-status">Compacto</span>
+            </button>
+            <div class="console-controls">
+              <select id="serial-baud" class="baud-select" title="Velocidad en baudios">
+                <option value="9600">9600 bps</option>
+                <option value="115200" selected>115200 bps</option>
+              </select>
+              <button id="btn-clear-log" class="btn-danger-outline btn-small" type="button">Limpiar</button>
+            </div>
+          </div>
+
+          <div id="console-collapsible-body" class="console-body">
+            <div id="serial-send-row" class="serial-send-row hidden">
+              <input
+                id="serial-input"
+                type="text"
+                placeholder="Enviar comando por puerto serie (ej. 1, 0, ?)..."
+                autocomplete="off"
+              />
+              <button id="btn-serial-send" class="btn-positive btn-small" type="button">Enviar</button>
+            </div>
+            <pre id="serial-console" class="console"></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== LIGHTBOX DE ESQUEMAS (ZOOM + ARRASTRE) ==================== -->
+  <div id="schematic-lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Visor de esquema ampliado">
+    <div class="lightbox-topbar">
+      <span id="lightbox-title" class="lightbox-title">Esquema de conexiones</span>
+      <div class="lightbox-controls">
+        <button id="lb-zoom-out" class="secondary btn-small" type="button" title="Alejar">−</button>
+        <span id="lb-zoom-label" class="lb-zoom-label">100%</span>
+        <button id="lb-zoom-in" class="secondary btn-small" type="button" title="Acercar">+</button>
+        <button id="lb-zoom-reset" class="secondary btn-small" type="button">Ajustar</button>
+        <button id="lb-toggle-bg" class="secondary btn-small" type="button">🌗 Fondo</button>
+        <button id="lb-close" class="btn-danger btn-small" type="button">✕ Cerrar</button>
+      </div>
+    </div>
+    <div id="lightbox-stage" class="lightbox-stage" data-bg="soft">
+      <img id="lightbox-img" alt="Esquema ampliado" draggable="false" />
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
