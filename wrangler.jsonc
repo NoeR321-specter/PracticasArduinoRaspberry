@@ -1,0 +1,12 @@
+{
+  // Configuración de Cloudflare Workers + Static Assets conectado con GitHub.
+  // IMPORTANTE: Tu clave GEMINI_API_KEY NO va aquí; configúrala como Secret privado
+  // en Cloudflare Dashboard -> Workers & Pages -> Settings -> Variables and Secrets.
+  "name": "practicasarduinoraspberry",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-27",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  }
+}

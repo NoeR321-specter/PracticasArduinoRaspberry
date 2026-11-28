@@ -1,0 +1,15 @@
+# Variables privadas locales de Cloudflare Workers (NUNCA subir a GitHub)
+.dev.vars
+.env
+.env.*
+!.dev.vars.example
+
+# Caché de Cloudflare Wrangler y dependencias locales opcionales
+.wrangler/
+node_modules/
+dist/
+
+# Respaldos temporales de Proteus
+**/Project Backups/
+*.workspace
+

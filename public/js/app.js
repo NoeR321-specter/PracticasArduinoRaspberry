@@ -4,6 +4,7 @@ import { renderCodeWithLineNumbers, renderSimpleMarkdown } from './syntax.js';
 import { initHardwareScene3D } from './scene3d.js';
 import { PicoWController } from './pico-repl.js';
 import { flashMega2560 } from './mega-uploader.js';
+import { buildInstitutionalReportDocx, loadImageForDocx } from './docx-report.js';
 
 // ============================================================================
 // REFERENCIAS AL DOM
@@ -98,6 +99,26 @@ const lbZoomResetEl = document.getElementById('lb-zoom-reset');
 const lbZoomLabelEl = document.getElementById('lb-zoom-label');
 const lbToggleBgEl = document.getElementById('lb-toggle-bg');
 const lbCloseEl = document.getElementById('lb-close');
+
+// Modal de generación de reporte .docx con Gemini 4 Hydrogen
+const btnOpenReportModalEl = document.getElementById('btn-open-report-modal');
+const reportModalEl = document.getElementById('report-modal');
+const btnCloseReportModalEl = document.getElementById('btn-close-report-modal');
+const btnCancelReportEl = document.getElementById('btn-cancel-report');
+const reportFormEl = document.getElementById('report-form');
+const repAlumnoEl = document.getElementById('rep-alumno');
+const repControlEl = document.getElementById('rep-control');
+const repDocenteEl = document.getElementById('rep-docente');
+const repMateriaEl = document.getElementById('rep-materia');
+const repDeptoEl = document.getElementById('rep-depto');
+const repCarreraEl = document.getElementById('rep-carrera');
+const repFechaEl = document.getElementById('rep-fecha');
+const repExtraImagesEl = document.getElementById('rep-extra-images');
+const repImgHintEl = document.getElementById('rep-img-hint');
+const repExtraNotesEl = document.getElementById('rep-extra-notes');
+const repIncludeConclusionEl = document.getElementById('rep-include-conclusion');
+const repStatusBoxEl = document.getElementById('rep-status-box');
+const btnSubmitReportEl = document.getElementById('btn-submit-report');
 
 // ============================================================================
 // ESTADO DE LA APLICACIÓN Y DETECCIÓN WEB SERIAL
@@ -1256,16 +1277,210 @@ function bindEvents() {
     if (e.key === 'Enter') sendMegaSerialCommand();
   });
 
-  // Tecla Escape cierra primero Lightbox o vuelve atrás en menú 3D
+  // Modal de generación de reporte .docx con Gemini 4 Hydrogen
+  btnOpenReportModalEl.addEventListener('click', openReportModal);
+  btnCloseReportModalEl.addEventListener('click', closeReportModal);
+  btnCancelReportEl.addEventListener('click', closeReportModal);
+  reportModalEl.addEventListener('click', (e) => {
+    if (e.target === reportModalEl) closeReportModal();
+  });
+  reportFormEl.addEventListener('submit', handleGenerateReportSubmit);
+
+  // Tecla Escape cierra primero modales o vuelve atrás en menú 3D
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      if (!lightboxEl.classList.contains('hidden')) {
+      if (!reportModalEl.classList.contains('hidden')) {
+        closeReportModal();
+      } else if (!lightboxEl.classList.contains('hidden')) {
         closeSchematicLightbox();
       } else if (body.dataset.view === 'platform') {
         showOverview3D(true);
       }
     }
   });
+}
+
+// ============================================================================
+// GENERACIÓN DE REPORTE .DOCX CON GEMINI 4 HYDROGEN (CLOUDFLARE WORKER)
+// ============================================================================
+
+const COVER_STORAGE_KEY = 'lab_tecnm_cover_prefs_v1';
+
+function formatDefaultPlaceDate() {
+  const meses = [
+    'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+    'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'
+  ];
+  const d = new Date();
+  return `Apizaco Tlaxcala a ${d.getDate()} de ${meses[d.getMonth()]} de ${d.getFullYear()}`;
+}
+
+function loadSavedCoverPrefs() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(COVER_STORAGE_KEY) || '{}');
+    if (saved.alumno) repAlumnoEl.value = saved.alumno;
+    if (saved.control) repControlEl.value = saved.control;
+    if (saved.docente) repDocenteEl.value = saved.docente;
+    if (saved.depto) repDeptoEl.value = saved.depto;
+    if (saved.carrera) repCarreraEl.value = saved.carrera;
+  } catch {
+    // Ignorar preferencias previas inválidas
+  }
+}
+
+function saveCoverPrefs() {
+  try {
+    localStorage.setItem(
+      COVER_STORAGE_KEY,
+      JSON.stringify({
+        alumno: repAlumnoEl.value.trim(),
+        control: repControlEl.value.trim(),
+        docente: repDocenteEl.value.trim(),
+        depto: repDeptoEl.value.trim(),
+        carrera: repCarreraEl.value.trim()
+      })
+    );
+  } catch {
+    // Ignorar si localStorage está bloqueado
+  }
+}
+
+function setReportStatus(msg, type = 'info') {
+  repStatusBoxEl.className = 'rep-status-box';
+  if (type === 'error') repStatusBoxEl.classList.add('is-error');
+  if (type === 'success') repStatusBoxEl.classList.add('is-success');
+  repStatusBoxEl.textContent = msg;
+  repStatusBoxEl.classList.remove('hidden');
+}
+
+function openReportModal() {
+  if (!activeProject) return;
+  loadSavedCoverPrefs();
+
+  repMateriaEl.value = (activeProject.materia || 'MICROCONTROLADORES').toUpperCase();
+  if (!repFechaEl.value) {
+    repFechaEl.value = formatDefaultPlaceDate();
+  }
+  repExtraImagesEl.value = '';
+  repStatusBoxEl.classList.add('hidden');
+
+  const hasBuiltinImg =
+    currentSchematicSrc && !currentSchematicSrc.startsWith('data:image/svg+xml');
+  repImgHintEl.textContent = hasBuiltinImg
+    ? '✓ Esta práctica ya cuenta con diagrama cargado (se incrustará automáticamente). Puedes anexar más capturas si deseas.'
+    : 'Esta práctica aún no tiene imagen en el repositorio; puedes adjuntar aquí tus capturas de Proteus o protoboard.';
+
+  reportModalEl.classList.remove('hidden');
+}
+
+function closeReportModal() {
+  reportModalEl.classList.add('hidden');
+}
+
+async function handleGenerateReportSubmit(e) {
+  e.preventDefault();
+  if (!activeProject) return;
+
+  saveCoverPrefs();
+  btnSubmitReportEl.disabled = true;
+  const originalBtnLabel = btnSubmitReportEl.textContent;
+  btnSubmitReportEl.textContent = 'Generando con Gemini 4 Hydrogen...';
+
+  try {
+    setReportStatus('1/3 Preparando diagramas e imágenes de la práctica...', 'info');
+
+    // Reunir esquema de la práctica (si existe imagen real) + capturas adjuntadas por el alumno
+    const circuitImages = [];
+    if (currentSchematicSrc && !currentSchematicSrc.startsWith('data:image/svg+xml')) {
+      try {
+        circuitImages.push(await loadImageForDocx(currentSchematicSrc));
+      } catch {
+        // Continuar aunque falle lectura del esquema remoto
+      }
+    }
+
+    const extraFiles = Array.from(repExtraImagesEl.files || []);
+    for (const file of extraFiles) {
+      circuitImages.push(await loadImageForDocx(file));
+    }
+
+    setReportStatus(
+      '2/3 Redactando Introducción, Objetivos, Materiales y Desarrollo con gemini-4-hydrogen...',
+      'info'
+    );
+
+    const apiRes = await fetch('/api/generate-report', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        num: activeProject.num || 1,
+        titulo: activeProject.titulo,
+        plataformaNombre: activeProject.etiqueta,
+        materia: repMateriaEl.value.trim(),
+        descripcion: activeProject.descripcion,
+        notas: activeProject.notasMarkdown || '',
+        codigo: currentCode,
+        observacionesAlumno: repExtraNotesEl.value.trim(),
+        imagenesContexto: circuitImages.slice(0, 2).map((img) => ({
+          mimeType: img.mimeType,
+          base64: img.base64
+        }))
+      })
+    });
+
+    if (apiRes.status === 404 || apiRes.status === 405) {
+      throw new Error(
+        'El endpoint /api/generate-report no está activo en este servidor local estático. Despliega en Cloudflare Workers (o ejecuta `npx wrangler dev`) con tu variable privada GEMINI_API_KEY.'
+      );
+    }
+
+    const apiJson = await apiRes.json().catch(() => null);
+    if (!apiRes.ok || !apiJson?.report) {
+      throw new Error(
+        apiJson?.error || `Error HTTP ${apiRes.status} al consultar el Worker de Gemini.`
+      );
+    }
+
+    setReportStatus('3/3 Maquetando documento oficial Word (.docx) con logos TecNM / IT Apizaco...', 'info');
+
+    const cleanShortTitle = activeProject.titulo.replace(/^Práctica\s*\d+\s*:\s*/i, '').trim();
+    const docxBlob = await buildInstitutionalReportDocx({
+      cover: {
+        institucion1: 'Tecnológico Nacional de México',
+        institucion2: 'Instituto tecnológico de Apizaco',
+        departamento: repDeptoEl.value.trim(),
+        carrera: repCarreraEl.value.trim(),
+        materia: repMateriaEl.value.trim(),
+        tituloPractica: `PRACTICA ${activeProject.num || 1}, ${cleanShortTitle}`,
+        alumno: repAlumnoEl.value.trim(),
+        control: repControlEl.value.trim(),
+        docente: repDocenteEl.value.trim(),
+        lugarFecha: repFechaEl.value.trim()
+      },
+      reportData: apiJson.report,
+      sourceCode: currentCode,
+      circuitImages,
+      includeConclusion: repIncludeConclusionEl.checked
+    });
+
+    const slugSafe = (activeProject.slug || activeProject.id || 'practica').replace(/[^a-zA-Z0-9_-]/g, '_');
+    const filename = `Reporte_${slugSafe}.docx`;
+    const downloadUrl = URL.createObjectURL(docxBlob);
+    const a = document.createElement('a');
+    a.href = downloadUrl;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(downloadUrl), 4000);
+
+    setReportStatus(`✓ ¡Listo! Se descargó "${filename}" con el formato institucional.`, 'success');
+  } catch (err) {
+    setReportStatus(`Error: ${err.message}`, 'error');
+  } finally {
+    btnSubmitReportEl.disabled = false;
+    btnSubmitReportEl.textContent = originalBtnLabel;
+  }
 }
 
 async function bootstrap() {

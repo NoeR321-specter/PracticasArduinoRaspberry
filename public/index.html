@@ -189,6 +189,9 @@
           </div>
 
           <div class="downloads-wrap">
+            <button id="btn-open-report-modal" class="btn-ai-report" type="button" title="Generar reporte institucional .docx con Gemini 4 Hydrogen">
+              ✨ Generar Reporte (.docx)
+            </button>
             <button id="btn-share-link" class="secondary btn-share" type="button" title="Copiar enlace directo a esta práctica">
               🔗 Copiar enlace
             </button>
@@ -323,6 +326,84 @@
     </div>
     <div id="lightbox-stage" class="lightbox-stage" data-bg="soft">
       <img id="lightbox-img" alt="Esquema ampliado" draggable="false" />
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: GENERADOR DE REPORTE .DOCX CON GEMINI ==================== -->
+  <div id="report-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div>
+          <span class="ai-model-pill">Gemini 4 Hydrogen • Plantilla TecNM / IT Apizaco</span>
+          <h3 id="report-modal-title">Generar Reporte Institucional (.docx)</h3>
+        </div>
+        <button id="btn-close-report-modal" class="secondary btn-small" type="button">✕</button>
+      </div>
+
+      <form id="report-form" class="modal-body">
+        <div class="form-grid-2">
+          <label class="form-field">
+            <span>Alumno</span>
+            <input id="rep-alumno" type="text" value="Noe Rugerio Montiel" required />
+          </label>
+          <label class="form-field">
+            <span>No. de Control</span>
+            <input id="rep-control" type="text" value="23370255" required />
+          </label>
+          <label class="form-field">
+            <span>Docente</span>
+            <input id="rep-docente" type="text" value="Dr. Haydee Patricia Martínez Hernández" required />
+          </label>
+          <label class="form-field">
+            <span>Materia</span>
+            <input id="rep-materia" type="text" value="MICROCONTROLADORES" required />
+          </label>
+          <label class="form-field">
+            <span>Departamento</span>
+            <input id="rep-depto" type="text" value="Departamento de Metal Mecánica" required />
+          </label>
+          <label class="form-field">
+            <span>Carrera</span>
+            <input id="rep-carrera" type="text" value="INGENIERÍA EN MECATRONICA" required />
+          </label>
+        </div>
+
+        <label class="form-field">
+          <span>Lugar y fecha en portada</span>
+          <input id="rep-fecha" type="text" required />
+        </label>
+
+        <label class="form-field">
+          <span>Capturas de circuito / simulación (Proteus, Tinkercad o foto física)</span>
+          <input id="rep-extra-images" type="file" accept="image/png,image/jpeg,image/webp" multiple />
+          <small id="rep-img-hint" class="field-hint">
+            Si la práctica ya tiene esquema subido se incluye automáticamente; aquí puedes sumar capturas extra.
+          </small>
+        </label>
+
+        <label class="form-field">
+          <span>Detalles opcionales para orientar la redacción de Gemini</span>
+          <textarea
+            id="rep-extra-notes"
+            rows="2"
+            placeholder="Ej. Se simuló en Proteus 9.0 usando logicstates y barra de LEDs; o se probó físicamente en protoboard..."
+          ></textarea>
+        </label>
+
+        <label class="checkbox-row">
+          <input id="rep-include-conclusion" type="checkbox" />
+          <span>Agregar sección extra de <strong>Conclusión</strong> al final del documento</span>
+        </label>
+
+        <div id="rep-status-box" class="rep-status-box hidden" role="status"></div>
+
+        <div class="modal-foot">
+          <button id="btn-cancel-report" class="secondary" type="button">Cancelar</button>
+          <button id="btn-submit-report" class="btn-positive" type="submit">
+            ✨ Redactar con IA y Descargar .docx
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 

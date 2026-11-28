@@ -1,0 +1,6 @@
+# Para pruebas locales con Wrangler CLI: copia este archivo como `.dev.vars`
+# (el cual está ignorado por .gitignore) y pega tu clave privada.
+# En producción (Cloudflare + GitHub), agrega GEMINI_API_KEY en:
+# Cloudflare Dashboard -> Tu Worker -> Settings -> Variables and Secrets -> Add (Secret)
+
+GEMINI_API_KEY=pega_aqui_tu_clave_privada
