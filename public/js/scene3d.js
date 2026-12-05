@@ -245,26 +245,20 @@ function createGlowRingTexture(colorHex) {
   const cx = 256;
   const cy = 256;
 
-  const grad = ctx.createRadialGradient(cx, cy, 20, cx, cy, 250);
-  grad.addColorStop(0, `${colorHex}38`);
-  grad.addColorStop(0.55, `${colorHex}18`);
-  grad.addColorStop(0.82, `${colorHex}55`);
-  grad.addColorStop(0.9, `${colorHex}08`);
+  // Sombra de iluminación suave de estudio sobre la mesa (sin círculos punteados sci-fi)
+  const grad = ctx.createRadialGradient(cx, cy, 12, cx, cy, 240);
+  grad.addColorStop(0, `${colorHex}26`);
+  grad.addColorStop(0.45, `${colorHex}10`);
+  grad.addColorStop(0.8, `${colorHex}04`);
   grad.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 512, 512);
 
-  ctx.strokeStyle = `${colorHex}aa`;
-  ctx.lineWidth = 3;
+  // Anillo técnico perimetral ultrafino de 1px
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+  ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.arc(cx, cy, 205, 0, Math.PI * 2);
-  ctx.stroke();
-
-  ctx.setLineDash([14, 10]);
-  ctx.strokeStyle = `${colorHex}88`;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(cx, cy, 168, 0, Math.PI * 2);
+  ctx.arc(cx, cy, 195, 0, Math.PI * 2);
   ctx.stroke();
 
   return c;
@@ -272,35 +266,35 @@ function createGlowRingTexture(colorHex) {
 
 function createFloatingBadgeTexture(title, subtitle, borderHex, bgTint) {
   const c = document.createElement('canvas');
-  c.width = 512;
-  c.height = 148;
+  c.width = 540;
+  c.height = 136;
   const ctx = c.getContext('2d');
 
-  // Fondo tipo cápsula holográfica oscura
-  const r = 36;
+  // Placa técnica sobria tipo hoja de especificaciones (bordes rectos de radio corto)
+  const r = 14;
   ctx.fillStyle = bgTint;
-  ctx.strokeStyle = borderHex;
-  ctx.lineWidth = 4;
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.roundRect(12, 12, 488, 124, r);
+  ctx.roundRect(14, 14, 512, 108, r);
   ctx.fill();
   ctx.stroke();
 
-  // Punto luminoso indicador
+  // Barra vertical lateral de acento de hardware
   ctx.fillStyle = borderHex;
   ctx.beginPath();
-  ctx.arc(56, 56, 10, 0, Math.PI * 2);
+  ctx.roundRect(28, 34, 5, 68, 2.5);
   ctx.fill();
 
-  // Título principal
-  ctx.fillStyle = '#f8fafc';
-  ctx.font = 'bold 34px system-ui, -apple-system, sans-serif';
-  ctx.fillText(title, 82, 67);
+  // Subtítulo técnico superior en monoespaciado
+  ctx.fillStyle = '#A1A1AA';
+  ctx.font = '600 17px Consolas, monospace';
+  ctx.fillText(subtitle.toUpperCase(), 50, 54);
 
-  // Subtítulo interactivo
-  ctx.fillStyle = '#94a3b8';
-  ctx.font = '600 21px system-ui, -apple-system, sans-serif';
-  ctx.fillText(subtitle, 82, 106);
+  // Nombre de la placa
+  ctx.fillStyle = '#F4F4F5';
+  ctx.font = '600 30px system-ui, -apple-system, sans-serif';
+  ctx.fillText(title, 50, 94);
 
   return c;
 }
@@ -959,36 +953,40 @@ export async function initHardwareScene3D(canvas, callbacks = {}) {
   renderer.toneMappingExposure = 1.18;
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x0b1120, 0.046);
+  scene.fog = new THREE.FogExp2(0x09090b, 0.045);
 
   const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 80);
   camera.position.set(0, 3.3, 8.55);
 
-  // Iluminación de estudio electrónico
-  const hemiLight = new THREE.HemisphereLight(0xe2e8f0, 0x0f172a, 1.15);
+  // Iluminación de estudio de diseño industrial (neutra y equilibrada)
+  const hemiLight = new THREE.HemisphereLight(0xf4f4f5, 0x09090b, 1.2);
   scene.add(hemiLight);
 
-  const keyLight = new THREE.DirectionalLight(0xffffff, 1.85);
-  keyLight.position.set(3.5, 7.5, 6.0);
+  const keyLight = new THREE.DirectionalLight(0xfffbeb, 2.05);
+  keyLight.position.set(4.0, 8.0, 6.2);
   scene.add(keyLight);
 
-  const arduinoSpot = new THREE.PointLight(0x22d3ee, 3.2, 11);
-  arduinoSpot.position.set(-3.2, 2.4, 2.2);
+  const rimBackLight = new THREE.DirectionalLight(0xd4d4d8, 0.75);
+  rimBackLight.position.set(-2.0, 4.5, -5.5);
+  scene.add(rimBackLight);
+
+  const arduinoSpot = new THREE.PointLight(0x14b8a6, 2.1, 10);
+  arduinoSpot.position.set(-3.2, 2.2, 2.0);
   scene.add(arduinoSpot);
 
-  const picoSpot = new THREE.PointLight(0xfb7185, 3.2, 11);
-  picoSpot.position.set(3.2, 2.4, 2.2);
+  const picoSpot = new THREE.PointLight(0xe11d48, 2.1, 10);
+  picoSpot.position.set(3.2, 2.2, 2.0);
   scene.add(picoSpot);
 
-  // Grilla cibernética de laboratorio en el piso
-  const gridHelper = new THREE.GridHelper(34, 38, 0x1e3a5f, 0x132038);
+  // Retícula arquitectónica sobria en grafito oscuro
+  const gridHelper = new THREE.GridHelper(34, 44, 0x242429, 0x141417);
   gridHelper.position.y = -0.98;
   gridHelper.material.transparent = true;
-  gridHelper.material.opacity = 0.55;
+  gridHelper.material.opacity = 0.48;
   scene.add(gridHelper);
 
-  // Partículas ambientales flotantes (reducidas en modo ligero móvil)
-  const particleCount = lowPowerMode ? 24 : 85;
+  // Partículas sutiles de profundidad de campo (sin tinte neón)
+  const particleCount = lowPowerMode ? 16 : 55;
   const pPositions = new Float32Array(particleCount * 3);
   for (let i = 0; i < particleCount; i++) {
     pPositions[i * 3] = (Math.random() - 0.5) * 18;
@@ -998,47 +996,47 @@ export async function initHardwareScene3D(canvas, callbacks = {}) {
   const particleGeo = new THREE.BufferGeometry();
   particleGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
   const particleMat = new THREE.PointsMaterial({
-    color: 0x38bdf8,
-    size: 0.045,
+    color: 0xa1a1aa,
+    size: 0.032,
     transparent: true,
-    opacity: lowPowerMode ? 0.25 : 0.45
+    opacity: lowPowerMode ? 0.12 : 0.22
   });
   const particles = new THREE.Points(particleGeo, particleMat);
   scene.add(particles);
 
-  // Construir placas 3D ligeramente más bajas para dar aire al encabezado superior
+  // Construir placas 3D
   const arduino = buildArduinoMegaModel(THREE);
   const raspberry = buildRaspberryPicoModel(THREE);
 
-  arduino.root.position.set(-2.38, -0.05, 0);
-  arduino.halo.position.set(-2.38, -0.96, 0);
+  arduino.root.position.set(-2.08, -0.05, 0);
+  arduino.halo.position.set(-2.08, -0.96, 0);
   scene.add(arduino.root);
   scene.add(arduino.halo);
 
-  raspberry.root.position.set(2.38, -0.05, 0);
-  raspberry.halo.position.set(2.38, -0.96, 0);
+  raspberry.root.position.set(2.15, -0.05, 0);
+  raspberry.halo.position.set(2.15, -0.96, 0);
   scene.add(raspberry.root);
   scene.add(raspberry.halo);
 
-  // Etiquetas 3D flotantes más cercanas a cada placa para no pegarse al subtítulo central
+  // Placas técnicas flotantes de identificación
   const ardLabelTex = new THREE.CanvasTexture(
-    createFloatingBadgeTexture('Arduino Mega', 'Clic para ver prácticas →', '#22d3ee', 'rgba(17, 24, 39, 0.92)')
+    createFloatingBadgeTexture('Arduino Mega 2560', '01 // ATmega2560 • 8-bit AVR', '#14b8a6', 'rgba(16, 16, 20, 0.92)')
   );
   ardLabelTex.colorSpace = THREE.SRGBColorSpace;
   const ardLabelMat = new THREE.SpriteMaterial({ map: ardLabelTex, transparent: true, opacity: 0.92 });
   const ardLabel = new THREE.Sprite(ardLabelMat);
-  ardLabel.scale.set(2.2, 0.64, 1);
+  ardLabel.scale.set(2.25, 0.57, 1);
   ardLabel.position.set(-2.38, 0.86, 0);
   ardLabel.userData.platform = 'arduino';
   scene.add(ardLabel);
 
   const raspLabelTex = new THREE.CanvasTexture(
-    createFloatingBadgeTexture('Raspberry Pi', 'Clic para ver prácticas →', '#f472b6', 'rgba(17, 24, 39, 0.92)')
+    createFloatingBadgeTexture('Raspberry Pi Pico W', '02 // RP2040 • ARM Cortex-M0+', '#e11d48', 'rgba(16, 16, 20, 0.92)')
   );
   raspLabelTex.colorSpace = THREE.SRGBColorSpace;
   const raspLabelMat = new THREE.SpriteMaterial({ map: raspLabelTex, transparent: true, opacity: 0.92 });
   const raspLabel = new THREE.Sprite(raspLabelMat);
-  raspLabel.scale.set(2.2, 0.64, 1);
+  raspLabel.scale.set(2.25, 0.57, 1);
   raspLabel.position.set(2.38, 0.86, 0);
   raspLabel.userData.platform = 'raspberry';
   scene.add(raspLabel);
@@ -1161,15 +1159,19 @@ export async function initHardwareScene3D(canvas, callbacks = {}) {
   });
 
   function updateSceneTargets() {
+    const aspect = Math.max(0.6, window.innerWidth / Math.max(1, window.innerHeight));
+    const aspectZoom = Math.max(1, 1.66 / aspect);
+
     if (mode === 'overview') {
-      const mobileZ = window.innerWidth <= 768 ? 10.2 : 8.55;
-      camTargetPos.set(pointerNorm.x * 0.3, 3.25 + pointerNorm.y * 0.16, mobileZ);
-      camTargetLook.set(0, -0.12, 0);
+      const baseZ = (window.innerWidth <= 768 ? 10.2 : 8.75) * aspectZoom;
+      camTargetPos.set(pointerNorm.x * 0.25, 3.38 + pointerNorm.y * 0.14, baseZ);
+      camTargetLook.set(0.04, -0.08, 0);
     } else if (mode === 'platform') {
       const isArduino = selectedPlatform === 'arduino';
-      const targetX = isArduino ? -2.38 : 2.38;
-      camTargetPos.set(targetX + (isArduino ? 0.2 : -0.2), 2.35, 4.35);
-      camTargetLook.set(targetX, 0.16, 0);
+      const targetX = isArduino ? -2.08 : 2.15;
+      const focusZ = 4.45 * Math.max(1, 1.32 / aspect);
+      camTargetPos.set(targetX + (isArduino ? 0.2 : -0.2), 2.38, focusZ);
+      camTargetLook.set(targetX, 0.14, 0);
     }
   }
 
@@ -1211,7 +1213,7 @@ export async function initHardwareScene3D(canvas, callbacks = {}) {
     const ardHidden = mode === 'platform' && selectedPlatform === 'raspberry';
     const ardHover = mode === 'overview' && activeHover === 'arduino';
 
-    const ardTargetX = ardHidden ? -5.8 : -2.38;
+    const ardTargetX = ardHidden ? -5.8 : -2.08;
     const ardTargetY =
       (ardSelected ? 0.28 : ardHover ? 0.14 : -0.05) + Math.sin(t * 1.9) * 0.045;
     const ardTargetZ = ardHidden ? -3.2 : ardHover ? 0.38 : 0;
@@ -1247,7 +1249,7 @@ export async function initHardwareScene3D(canvas, callbacks = {}) {
     const raspHidden = mode === 'platform' && selectedPlatform === 'arduino';
     const raspHover = mode === 'overview' && activeHover === 'raspberry';
 
-    const raspTargetX = raspHidden ? 5.8 : 2.38;
+    const raspTargetX = raspHidden ? 5.8 : 2.15;
     const raspTargetY =
       (raspSelected ? 0.28 : raspHover ? 0.14 : -0.05) + Math.sin(t * 1.9 + 2.1) * 0.045;
     const raspTargetZ = raspHidden ? -3.2 : raspHover ? 0.38 : 0;
@@ -1292,10 +1294,10 @@ export async function initHardwareScene3D(canvas, callbacks = {}) {
 
     particles.rotation.y = t * 0.03;
 
-    // Animar etiquetas 3D flotantes más cerca de cada placa (ocultas en pantallas muy chicas para no saturar)
+    // Animar etiquetas 3D flotantes con separación limpia sobre los pines superiores
     const showSprites = mode === 'overview' && window.innerWidth > 640;
-    ardLabel.position.set(arduino.root.position.x, arduino.root.position.y + 0.92, arduino.root.position.z + 0.15);
-    raspLabel.position.set(raspberry.root.position.x, raspberry.root.position.y + 0.92, raspberry.root.position.z + 0.15);
+    ardLabel.position.set(arduino.root.position.x, arduino.root.position.y + 1.18, arduino.root.position.z - 0.1);
+    raspLabel.position.set(raspberry.root.position.x, raspberry.root.position.y + 1.18, raspberry.root.position.z - 0.1);
     ardLabelMat.opacity = lerp(ardLabelMat.opacity, showSprites ? (ardHover ? 1.0 : 0.9) : 0.0, 0.12);
     raspLabelMat.opacity = lerp(raspLabelMat.opacity, showSprites ? (raspHover ? 1.0 : 0.9) : 0.0, 0.12);
     ardLabel.visible = ardLabelMat.opacity > 0.02;

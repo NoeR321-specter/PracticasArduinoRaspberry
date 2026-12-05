@@ -53,6 +53,7 @@ const courseMetaEl = document.getElementById('proj-course-meta');
 const draftBadgeEl = document.getElementById('proj-draft-badge');
 const descEl = document.getElementById('proj-desc');
 const webserialNoticeEl = document.getElementById('webserial-notice');
+const codeFilenameLabelEl = document.getElementById('code-filename-label');
 const codeLangPillEl = document.getElementById('code-lang-pill');
 const codeEl = document.getElementById('proj-code');
 const actionsEl = document.getElementById('proj-actions');
@@ -146,11 +147,28 @@ let resolvedHexUrl = null;
 let selectSeq = 0;
 let suppressHashListener = false;
 
+const ICON_SVG = {
+  download:
+    '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>',
+  play:
+    '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>',
+  save:
+    '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>',
+  stop:
+    '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect width="16" height="16" x="4" y="4" rx="2"/></svg>',
+  bolt:
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
+  folder:
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>',
+  terminal:
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>'
+};
+
 const BG_MODES = ['soft', 'dim', 'dark'];
 const BG_LABELS = {
-  soft: '🌗 Fondo: Suave',
-  dim: '🌗 Fondo: Atenuado',
-  dark: '🌗 Fondo: Oscuro'
+  soft: 'Fondo: Suave',
+  dim: 'Fondo: Atenuado',
+  dark: 'Fondo: Oscuro'
 };
 let currentBgModeIndex = 0;
 
@@ -184,7 +202,7 @@ function setConsoleCollapsed(collapsed) {
   consoleCardEl.classList.toggle('is-collapsed', collapsed);
   btnToggleConsoleEl.setAttribute('aria-expanded', String(!collapsed));
   if (!megaMonitorPort) {
-    consoleStatusPillEl.textContent = collapsed ? 'Compacto' : 'Abierto';
+    consoleStatusPillEl.textContent = collapsed ? 'Inactivo' : 'Abierto';
   }
 }
 
@@ -683,7 +701,11 @@ async function selectProject(proj, updateHash = false) {
   draftBadgeEl.classList.toggle('hidden', !proj.draft);
   descEl.textContent = proj.descripcion;
 
-  codeLangPillEl.textContent = proj.placa === 'pico' ? 'MicroPython (.py)' : 'C++ / Arduino (.ino)';
+  const fileBase = (proj.codigoUrl || '').split('/').pop() || 'main';
+  if (codeFilenameLabelEl) {
+    codeFilenameLabelEl.textContent = fileBase;
+  }
+  codeLangPillEl.textContent = proj.placa === 'pico' ? 'MicroPython' : 'C++ / AVR';
   progressWrap.classList.add('hidden');
   progressBar.style.width = '0%';
 
@@ -765,7 +787,7 @@ function renderDownloadsAndResources(proj, validCodeUrl, validHexUrl) {
     aCode.className = 'dl-link';
     aCode.href = validCodeUrl;
     aCode.setAttribute('download', '');
-    aCode.textContent = '⬇ Descargar código';
+    aCode.innerHTML = `${ICON_SVG.download}<span>Código</span>`;
     downloadsEl.appendChild(aCode);
 
     resourceItems.push({
@@ -789,7 +811,7 @@ function renderDownloadsAndResources(proj, validCodeUrl, validHexUrl) {
       aHex.className = 'dl-link';
       aHex.href = validHexUrl;
       aHex.setAttribute('download', '');
-      aHex.textContent = '⬇ Descargar .hex';
+      aHex.innerHTML = `${ICON_SVG.download}<span>.hex</span>`;
       downloadsEl.appendChild(aHex);
 
       resourceItems.push({
@@ -863,7 +885,7 @@ function renderHardwareActions(proj, hasUploadedCode) {
     btnRun.type = 'button';
     btnRun.className = 'btn-positive';
     btnRun.disabled = !supportsWebSerial;
-    btnRun.textContent = '▶ Ejecutar en vivo (Pico W)';
+    btnRun.innerHTML = `${ICON_SVG.play}<span>Ejecutar en RAM</span>`;
     btnRun.onclick = () => {
       expandConsole();
       if (!hasUploadedCode) {
@@ -876,7 +898,7 @@ function renderHardwareActions(proj, hasUploadedCode) {
     const btnSave = document.createElement('button');
     btnSave.type = 'button';
     btnSave.disabled = !supportsWebSerial;
-    btnSave.textContent = '💾 Guardar como main.py';
+    btnSave.innerHTML = `${ICON_SVG.save}<span>Grabar main.py</span>`;
     btnSave.onclick = () => {
       expandConsole();
       if (!hasUploadedCode) {
@@ -890,7 +912,7 @@ function renderHardwareActions(proj, hasUploadedCode) {
     btnStop.type = 'button';
     btnStop.className = 'btn-danger';
     btnStop.disabled = !supportsWebSerial;
-    btnStop.textContent = '⏹ Detener';
+    btnStop.innerHTML = `${ICON_SVG.stop}<span>Detener</span>`;
     btnStop.onclick = () => pico.stop();
 
     const btnDisc = document.createElement('button');
@@ -906,7 +928,7 @@ function renderHardwareActions(proj, hasUploadedCode) {
     btnFlash.type = 'button';
     btnFlash.className = 'btn-positive';
     btnFlash.disabled = !supportsWebSerial;
-    btnFlash.textContent = '⚡ Cargar .hex a Arduino Mega 2560';
+    btnFlash.innerHTML = `${ICON_SVG.bolt}<span>Transferir .hex a Mega 2560</span>`;
     btnFlash.onclick = async () => {
       expandConsole();
       try {
@@ -916,7 +938,7 @@ function renderHardwareActions(proj, hasUploadedCode) {
 
         if (!hexUrlToUse) {
           throw new Error(
-            `Aún no se encuentra "${proj.hexUrl}". Súbelo o usa "Cargar .hex desde PC".`
+            `Aún no se encuentra "${proj.hexUrl}". Súbelo o usa "Archivo .hex local".`
           );
         }
 
@@ -935,7 +957,7 @@ function renderHardwareActions(proj, hasUploadedCode) {
     const btnLocalHex = document.createElement('button');
     btnLocalHex.type = 'button';
     btnLocalHex.disabled = !supportsWebSerial;
-    btnLocalHex.textContent = '📂 Cargar .hex desde PC';
+    btnLocalHex.innerHTML = `${ICON_SVG.folder}<span>Archivo .hex local</span>`;
     btnLocalHex.onclick = () => {
       localHexInput.value = '';
       localHexInput.click();
@@ -946,7 +968,9 @@ function renderHardwareActions(proj, hasUploadedCode) {
     btnMonitor.id = 'btn-mega-monitor';
     btnMonitor.disabled = !supportsWebSerial;
     btnMonitor.className = megaMonitorPort ? 'btn-danger' : '';
-    btnMonitor.textContent = megaMonitorPort ? 'Desconectar Monitor Serie' : '🔌 Monitor Serie';
+    btnMonitor.innerHTML = megaMonitorPort
+      ? '<span>Cerrar puerto serie</span>'
+      : `${ICON_SVG.terminal}<span>Terminal serie</span>`;
     btnMonitor.onclick = () => toggleMegaSerialMonitor();
 
     actionsEl.append(btnFlash, btnLocalHex, btnMonitor);
@@ -977,15 +1001,15 @@ async function closeMegaSerialMonitorIfOpen() {
   serialSendRowEl.classList.add('hidden');
   consoleStatusPillEl.classList.remove('is-live');
   consoleStatusPillEl.textContent = consoleCardEl.classList.contains('is-collapsed')
-    ? 'Compacto'
+    ? 'Inactivo'
     : 'Abierto';
 
   const btn = document.getElementById('btn-mega-monitor');
   if (btn) {
     btn.className = '';
-    btn.textContent = '🔌 Monitor Serie';
+    btn.innerHTML = `${ICON_SVG.terminal}<span>Terminal serie</span>`;
   }
-  log('[Monitor Serie] Puerto desconectado.\n');
+  log('[Serie] Puerto desconectado.\n');
 }
 
 async function toggleMegaSerialMonitor() {
@@ -1005,7 +1029,7 @@ async function toggleMegaSerialMonitor() {
     const btn = document.getElementById('btn-mega-monitor');
     if (btn) {
       btn.className = 'btn-danger';
-      btn.textContent = 'Desconectar Monitor Serie';
+      btn.innerHTML = '<span>Cerrar puerto serie</span>';
     }
     consoleStatusPillEl.classList.add('is-live');
     consoleStatusPillEl.textContent = `Conectado (${baudRate} bps)`;
@@ -1153,7 +1177,7 @@ function bindEvents() {
     renderSidebarGroups();
   });
 
-  // Botón Compartir / Copiar enlace directo (Deep Link compatible con GitHub Pages)
+  // Botón Compartir / Copiar enlace directo
   btnShareLinkEl.addEventListener('click', async () => {
     if (!activeProject) return;
     const hash = getProjectHash(activeProject);
@@ -1161,11 +1185,14 @@ function bindEvents() {
     const shareUrl = `${window.location.origin}${window.location.pathname}${hash}`;
     try {
       await navigator.clipboard.writeText(shareUrl);
-      const prev = btnShareLinkEl.textContent;
-      btnShareLinkEl.textContent = '✓ ¡Enlace copiado!';
-      setTimeout(() => {
-        btnShareLinkEl.textContent = prev;
-      }, 1500);
+      const span = btnShareLinkEl.querySelector('span');
+      if (span) {
+        const prev = span.textContent;
+        span.textContent = 'Copiado';
+        setTimeout(() => {
+          span.textContent = prev;
+        }, 1500);
+      }
     } catch {
       log(`\nEnlace directo: ${shareUrl}\n`);
       expandConsole();
@@ -1176,11 +1203,14 @@ function bindEvents() {
   btnCopyEl.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(currentCode);
-      const prev = btnCopyEl.textContent;
-      btnCopyEl.textContent = '✓ ¡Copiado!';
-      setTimeout(() => {
-        btnCopyEl.textContent = prev;
-      }, 1300);
+      const span = btnCopyEl.querySelector('span');
+      if (span) {
+        const prev = span.textContent;
+        span.textContent = 'Copiado';
+        setTimeout(() => {
+          span.textContent = prev;
+        }, 1300);
+      }
     } catch {
       log('\n[Aviso] No se pudo copiar automáticamente al portapapeles.\n');
     }

@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Laboratorio de Proyectos | Arduino Mega &amp; Raspberry Pi Pico W</title>
+  <title>Sistemas Embebidos — Arduino Mega &amp; Raspberry Pi Pico W</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
   <script type="importmap">
     {
@@ -15,86 +18,114 @@
 </head>
 <body data-view="overview" data-platform="">
 
-  <!-- ==================== ESCENA DE INICIO 3D ==================== -->
-  <section id="home-3d-stage" class="stage-3d" aria-label="Selección de plataforma en 3D">
+  <!-- ==================== ESCENARIO INTERACTIVO 3D ==================== -->
+  <section id="home-3d-stage" class="stage-3d" aria-label="Selección de arquitectura de hardware">
     <canvas id="webgl-canvas"></canvas>
 
-    <!-- Barra superior flotante -->
+    <!-- Cabecera arquitectónica superior -->
     <div class="stage-topbar">
-      <div class="brand-pill">
-        <span class="brand-dot"></span>
-        <span>Portafolio &amp; Laboratorio</span>
-        <span class="brand-sep">/</span>
-        <span class="brand-sub">Hardware 3D</span>
+      <div class="brand-mark">
+        <span class="brand-code">IT APIZACO</span>
+        <span class="brand-divider">/</span>
+        <span class="brand-name">Laboratorio de Sistemas Embebidos</span>
       </div>
       <button id="btn-skip-to-lab" class="btn-ghost" type="button">
-        Ir al Laboratorio completo →
+        <span>Índice general</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+        </svg>
       </button>
     </div>
 
-    <!-- Encabezado compacto con mayor aire respecto a las placas 3D -->
+    <!-- Título editorial sobrio -->
     <div id="hero-copy" class="hero-copy">
-      <span class="eyebrow">SELECCIONA LA PLATAFORMA DE DESARROLLO</span>
-      <h1>Laboratorio Interactivo de Electrónica</h1>
+      <span class="eyebrow">MICROCONTROLADORES • ENTORNO DE HARDWARE</span>
+      <h1>Plataformas de Desarrollo</h1>
       <p>
-        Haz clic sobre la placa <strong>Arduino</strong> o <strong>Raspberry Pi</strong>
-        para explorar prácticas, esquemas, notas técnicas y carga directa por USB.
+        Selecciona una placa en el escenario 3D para acceder a sus prácticas,
+        esquemáticos, especificaciones y carga directa por Web Serial.
       </p>
     </div>
 
-    <!-- Controles de inspección cuando una placa está enfocada -->
+    <!-- Controles de cámara en vista de placa -->
     <div id="board-inspect-hud" class="board-inspect-hud" aria-hidden="true">
       <button id="btn-back-overview" class="btn-back-3d" type="button">
-        ← Cambiar plataforma
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m15 18-6-6 6-6"/>
+        </svg>
+        <span>Vista general</span>
       </button>
       <div class="inspect-hint">
-        <span class="hint-icon">↻</span>
-        <span>Arrastra la placa para inspeccionarla en 360°</span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>
+        </svg>
+        <span>Arrastra para rotar el modelo 3D</span>
       </div>
     </div>
 
-    <!-- Selector inferior de plataformas con margen seguro -->
+    <!-- Tarjetas técnicas de plataforma -->
     <div id="platform-dock" class="platform-dock">
       <button class="platform-card card-arduino" data-select-platform="arduino" type="button">
         <div class="platform-card-top">
-          <span class="platform-indicator mega"></span>
-          <span class="platform-tag">8-bit AVR • C++ / .hex</span>
+          <span class="platform-index">01</span>
+          <span class="platform-tag">ATMEGA2560 • 16 MHZ • C++ / HEX</span>
         </div>
-        <h2>Arduino Mega 2560</h2>
-        <p>Carga directa de binarios compilados (.hex) por protocolo STK500v2 desde el navegador.</p>
+        <div class="platform-card-main">
+          <div>
+            <h2>Arduino Mega 2560</h2>
+            <p>54 líneas digitales, 16 canales ADC y programación directa por protocolo STK500v2.</p>
+          </div>
+        </div>
         <div class="platform-card-cta">
-          <span id="count-arduino">15 prácticas</span>
-          <span class="cta-arrow">Explorar prácticas →</span>
+          <span id="count-arduino" class="mono-count">15 prácticas</span>
+          <span class="cta-arrow">
+            <span>Abrir módulo</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+            </svg>
+          </span>
         </div>
       </button>
 
       <button class="platform-card card-raspberry" data-select-platform="raspberry" type="button">
         <div class="platform-card-top">
-          <span class="platform-indicator pico"></span>
-          <span class="platform-tag">RP2040 Wi-Fi • MicroPython</span>
+          <span class="platform-index">02</span>
+          <span class="platform-tag">RP2040 • CORTEX-M0+ • MICROPYTHON</span>
         </div>
-        <h2>Raspberry Pi Pico W</h2>
-        <p>Ejecución en tiempo real en RAM y guardado directo como main.py mediante Web Serial REPL.</p>
+        <div class="platform-card-main">
+          <div>
+            <h2>Raspberry Pi Pico W</h2>
+            <p>Doble núcleo ARM, conectividad inalámbrica CYW43439 y ejecución interactiva Raw REPL.</p>
+          </div>
+        </div>
         <div class="platform-card-cta">
-          <span id="count-raspberry">1 práctica</span>
-          <span class="cta-arrow">Explorar prácticas →</span>
+          <span id="count-raspberry" class="mono-count">7 prácticas</span>
+          <span class="cta-arrow">
+            <span>Abrir módulo</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+            </svg>
+          </span>
         </div>
       </button>
     </div>
 
-    <!-- Menú desplegable lateral de proyectos -->
+    <!-- Panel lateral desplegable de prácticas -->
     <aside id="platform-menu" class="platform-menu" aria-hidden="true">
       <div class="platform-menu-inner">
         <div class="menu-nav-row">
           <button id="btn-menu-back" class="btn-menu-back" type="button">
-            ← Plataformas
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m15 18-6-6 6-6"/>
+            </svg>
+            <span>Volver</span>
           </button>
           <div class="platform-switcher" role="tablist" aria-label="Cambiar plataforma">
             <button class="switch-pill" data-switch-platform="arduino" type="button">
-              Arduino
+              Arduino Mega
             </button>
             <button class="switch-pill" data-switch-platform="raspberry" type="button">
-              Raspberry Pi
+              Pico W
             </button>
           </div>
         </div>
@@ -103,23 +134,28 @@
           <span id="menu-platform-badge" class="badge mega">Arduino Mega 2560</span>
           <h2 id="menu-platform-title">Prácticas de Arduino</h2>
           <p id="menu-platform-desc">
-            Selecciona una práctica para abrir su código fuente, esquema de conexiones y herramienta de carga.
+            Selecciona una práctica para inspeccionar su código fuente, diagrama de conexiones e interfaz de carga.
           </p>
           <div id="menu-platform-specs" class="spec-chips"></div>
         </div>
 
         <div class="menu-search-wrap">
-          <input
-            id="menu-search"
-            class="menu-search-input"
-            type="search"
-            placeholder="Filtrar por número, sensor o tema (ej. PWM, Servo, LCD)..."
-            autocomplete="off"
-          />
+          <div class="search-field">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+            <input
+              id="menu-search"
+              class="menu-search-input"
+              type="search"
+              placeholder="Filtrar por número, periférico o protocolo..."
+              autocomplete="off"
+            />
+          </div>
         </div>
 
         <div class="menu-divider">
-          <span>PRÁCTICAS PUBLICADAS</span>
+          <span>ÍNDICE DE PRÁCTICAS</span>
           <span id="menu-project-counter">0</span>
         </div>
 
@@ -128,41 +164,57 @@
     </aside>
   </section>
 
-  <!-- ==================== LABORATORIO DE PROYECTOS ==================== -->
+  <!-- ==================== ESTACIÓN DE TRABAJO / LABORATORIO ==================== -->
   <div id="lab-workspace" class="lab-workspace" aria-hidden="true">
     <header class="lab-header">
       <div class="lab-header-left">
-        <h1>Laboratorio de Proyectos</h1>
-        <p>Código resaltado, esquemas interactivos, notas y carga directa por USB</p>
+        <div class="header-breadcrumb">
+          <span class="crumb-inst">IT APIZACO</span>
+          <span class="crumb-sep">/</span>
+          <h1>Estación de Prácticas</h1>
+        </div>
+        <p> Documentación técnica, diagramas esquemáticos y transferencia por puerto serie USB</p>
       </div>
       <div class="lab-header-nav">
         <button id="btn-return-menu" class="secondary btn-nav" type="button">
-          ☰ Menú de Plataforma
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>
+          </svg>
+          <span>Selector de placa</span>
         </button>
         <button id="btn-return-3d" class="btn-nav btn-3d-home" type="button">
-          ✦ Inicio 3D
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>
+          </svg>
+          <span>Escenario 3D</span>
         </button>
       </div>
     </header>
 
     <main class="layout">
-      <!-- Barra lateral con buscador, etiquetas y acordeón por Materia/Semestre -->
+      <!-- Barra lateral de navegación técnica -->
       <aside class="sidebar">
         <div class="sidebar-head">
-          <h2>Catálogo de Tareas</h2>
-          <input
-            id="sidebar-search"
-            class="sidebar-search"
-            type="search"
-            placeholder="Buscar práctica, pin o etiqueta..."
-            autocomplete="off"
-          />
-          <div class="sidebar-filters" id="sidebar-filters">
+          <div class="search-field">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+            <input
+              id="sidebar-search"
+              class="sidebar-search"
+              type="search"
+              placeholder="Buscar práctica o pin..."
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="sidebar-filters" id="sidebar-filters" role="tablist" aria-label="Filtrar por arquitectura">
             <button class="filter-chip active" data-filter="all" type="button">Todas</button>
             <button class="filter-chip" data-filter="arduino" type="button">Arduino</button>
-            <button class="filter-chip" data-filter="raspberry" type="button">Raspberry</button>
+            <button class="filter-chip" data-filter="raspberry" type="button">Pico W</button>
           </div>
-          <div class="tag-filter-bar" id="sidebar-tag-filters" aria-label="Filtrar por etiqueta"></div>
+
+          <div class="tag-filter-bar" id="sidebar-tag-filters" aria-label="Filtrar por periférico"></div>
         </div>
 
         <div id="project-groups" class="project-groups">
@@ -171,42 +223,51 @@
 
         <div class="sidebar-footer">
           <button id="btn-toggle-drafts" class="btn-draft-toggle hidden" type="button">
-            Mostrar borradores pendientes
+            Mostrar prácticas en preparación
           </button>
         </div>
       </aside>
 
-      <!-- Área principal de trabajo del proyecto seleccionado -->
+      <!-- Vista principal de trabajo -->
       <section class="content" id="project-view">
         <div class="header-row">
           <div class="proj-heading-group">
             <div class="proj-badges-row">
               <span id="proj-board" class="badge"></span>
               <span id="proj-course-meta" class="meta-pill"></span>
-              <span id="proj-draft-badge" class="draft-pill hidden">Borrador / Pendiente</span>
+              <span id="proj-draft-badge" class="draft-pill hidden">En preparación</span>
             </div>
-            <h2 id="proj-title">Selecciona un proyecto</h2>
+            <h2 id="proj-title">Selecciona una práctica</h2>
           </div>
 
           <div class="downloads-wrap">
-            <button id="btn-open-report-modal" class="btn-ai-report" type="button" title="Generar reporte institucional .docx con Gemini 4 Hydrogen">
-              ✨ Generar Reporte (.docx)
+            <button id="btn-open-report-modal" class="btn-report-export" type="button" title="Exportar reporte académico en formato Word (.docx)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/><line x1="10" x2="8" y1="9" y2="9"/>
+              </svg>
+              <span>Reporte .docx</span>
             </button>
-            <button id="btn-share-link" class="secondary btn-share" type="button" title="Copiar enlace directo a esta práctica">
-              🔗 Copiar enlace
+
+            <button id="btn-share-link" class="secondary btn-share" type="button" title="Copiar URL directa de esta práctica">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+              </svg>
+              <span>Enlace</span>
             </button>
+
             <div class="downloads" id="proj-downloads"></div>
           </div>
         </div>
 
         <p id="proj-desc"></p>
 
-        <!-- Aviso automático para navegadores sin Web Serial (Firefox, Safari, Móvil) -->
+        <!-- Aviso discreto para navegadores sin Web Serial -->
         <div id="webserial-notice" class="warning-banner hidden" role="status">
-          <span class="warning-dot"></span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>
+          </svg>
           <span>
-            <strong>Modo de solo lectura en este navegador:</strong> puedes revisar código, esquemas, notas y descargar archivos.
-            Para cargar por USB o usar el Monitor Serie, abre este enlace en <strong>Chrome, Edge u Opera desde una PC</strong>.
+            <strong>Modo consulta:</strong> este navegador no incluye soporte Web Serial. Para programar la placa por USB utiliza Chrome, Edge u Opera en escritorio.
           </span>
         </div>
 
@@ -217,15 +278,23 @@
           <div id="progress-bar" class="progress-bar"></div>
         </div>
 
-        <!-- Grilla principal: Código con sintaxis Tokyo Night | Pestañas Esquema / Notas / Recursos -->
+        <!-- Panel doble: Editor de código | Estudio de documentación -->
         <div class="grid-2">
           <div class="card code-card">
             <div class="card-head">
               <div class="card-title-group">
-                <h3>Código fuente</h3>
+                <svg class="muted-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+                </svg>
+                <h3 id="code-filename-label">Código fuente</h3>
                 <span id="code-lang-pill" class="lang-pill">C++</span>
               </div>
-              <button id="btn-copy" class="secondary btn-small" type="button">Copiar código</button>
+              <button id="btn-copy" class="secondary btn-small" type="button">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                </svg>
+                <span>Copiar</span>
+              </button>
             </div>
             <div class="code-editor-scroll">
               <div id="proj-code" class="code-viewer" role="region" aria-label="Código fuente"></div>
@@ -234,61 +303,66 @@
 
           <div class="card docs-card">
             <div class="card-head tabs-head">
-              <div class="doc-tabs" role="tablist" aria-label="Documentación del proyecto">
+              <div class="doc-tabs" role="tablist" aria-label="Documentación técnica">
                 <button class="doc-tab active" data-doc-tab="esquema" role="tab" aria-selected="true" type="button">
-                  📐 Esquema
+                  Esquema
                 </button>
                 <button class="doc-tab" data-doc-tab="notas" role="tab" aria-selected="false" type="button">
-                  📝 Notas / BOM
+                  Especificaciones
                 </button>
                 <button class="doc-tab" data-doc-tab="recursos" role="tab" aria-selected="false" type="button">
-                  📦 Recursos
+                  Archivos
                 </button>
               </div>
               <div id="schematic-toolbar" class="schematic-toolbar">
-                <button id="btn-schematic-bg" class="secondary btn-tiny" type="button" title="Alternar contraste de fondo del esquema">
-                  🌗 Fondo: Suave
+                <button id="btn-schematic-bg" class="secondary btn-tiny" type="button" title="Cambiar fondo del visor">
+                  Fondo: Suave
                 </button>
-                <button id="btn-open-lightbox" class="secondary btn-tiny" type="button" title="Ver en pantalla completa con zoom">
-                  🔍 Ampliar
+                <button id="btn-open-lightbox" class="secondary btn-tiny" type="button" title="Inspeccionar a pantalla completa">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/>
+                  </svg>
+                  <span>Ampliar</span>
                 </button>
               </div>
             </div>
 
-            <!-- Pestaña 1: Esquema de conexiones -->
+            <!-- Pestaña 1: Esquema -->
             <div id="tab-panel-esquema" class="doc-panel active">
               <div id="schematic-surface" class="schematic-box" data-bg="soft">
-                <div class="schematic-frame" id="schematic-click-target" title="Haz clic para abrir visor con zoom y arrastre">
+                <div class="schematic-frame" id="schematic-click-target" title="Haz clic para abrir el visor con zoom">
                   <img id="proj-schematic" alt="Esquema del proyecto" />
                 </div>
-                <span class="schematic-zoom-hint">Clic en la imagen para hacer zoom e inspeccionar cables</span>
+                <span class="schematic-zoom-hint">Clic sobre el diagrama para abrir vista de inspección con zoom</span>
               </div>
             </div>
 
-            <!-- Pestaña 2: Notas / README Markdown -->
+            <!-- Pestaña 2: Notas / Especificaciones -->
             <div id="tab-panel-notas" class="doc-panel hidden">
               <div id="proj-notes-body" class="markdown-body"></div>
             </div>
 
-            <!-- Pestaña 3: Recursos y entregables -->
+            <!-- Pestaña 3: Archivos y entregables -->
             <div id="tab-panel-recursos" class="doc-panel hidden">
               <div id="proj-resources-body" class="resources-body"></div>
             </div>
           </div>
         </div>
 
-        <!-- Monitor Serie / Consola Colapsable (compacto por defecto) -->
+        <!-- Terminal Serie Colapsable -->
         <div id="console-card" class="card console-card is-collapsed">
           <div class="card-head console-head" id="console-toggle-bar">
             <button id="btn-toggle-console" class="console-toggle-btn" type="button" aria-expanded="false">
-              <span id="console-chevron" class="console-chevron">▲</span>
-              <span>Monitor Serie / Consola</span>
-              <span id="console-status-pill" class="console-status">Compacto</span>
+              <svg id="console-chevron" class="console-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m18 15-6-6-6 6"/>
+              </svg>
+              <span>Terminal Serie</span>
+              <span id="console-status-pill" class="console-status">Inactivo</span>
             </button>
             <div class="console-controls">
               <select id="serial-baud" class="baud-select" title="Velocidad en baudios">
-                <option value="9600">9600 bps</option>
-                <option value="115200" selected>115200 bps</option>
+                <option value="9600">9600 baud</option>
+                <option value="115200" selected>115200 baud</option>
               </select>
               <button id="btn-clear-log" class="btn-danger-outline btn-small" type="button">Limpiar</button>
             </div>
@@ -299,7 +373,7 @@
               <input
                 id="serial-input"
                 type="text"
-                placeholder="Enviar comando por puerto serie (ej. 1, 0, ?)..."
+                placeholder="Transmitir cadena por UART (ej. 1, 0, ?)..."
                 autocomplete="off"
               />
               <button id="btn-serial-send" class="btn-positive btn-small" type="button">Enviar</button>
@@ -311,17 +385,17 @@
     </main>
   </div>
 
-  <!-- ==================== LIGHTBOX DE ESQUEMAS (ZOOM + ARRASTRE) ==================== -->
-  <div id="schematic-lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Visor de esquema ampliado">
+  <!-- ==================== VISOR DE INSPECCIÓN DE ESQUEMAS ==================== -->
+  <div id="schematic-lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Inspección de diagrama esquemático">
     <div class="lightbox-topbar">
-      <span id="lightbox-title" class="lightbox-title">Esquema de conexiones</span>
+      <span id="lightbox-title" class="lightbox-title">Diagrama esquemático</span>
       <div class="lightbox-controls">
-        <button id="lb-zoom-out" class="secondary btn-small" type="button" title="Alejar">−</button>
+        <button id="lb-zoom-out" class="secondary btn-small" type="button" title="Reducir">−</button>
         <span id="lb-zoom-label" class="lb-zoom-label">100%</span>
         <button id="lb-zoom-in" class="secondary btn-small" type="button" title="Acercar">+</button>
         <button id="lb-zoom-reset" class="secondary btn-small" type="button">Ajustar</button>
-        <button id="lb-toggle-bg" class="secondary btn-small" type="button">🌗 Fondo</button>
-        <button id="lb-close" class="btn-danger btn-small" type="button">✕ Cerrar</button>
+        <button id="lb-toggle-bg" class="secondary btn-small" type="button">Fondo</button>
+        <button id="lb-close" class="btn-danger btn-small" type="button">Cerrar</button>
       </div>
     </div>
     <div id="lightbox-stage" class="lightbox-stage" data-bg="soft">
@@ -329,15 +403,19 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: GENERADOR DE REPORTE .DOCX CON GEMINI ==================== -->
+  <!-- ==================== MODAL DE EXPORTACIÓN DE REPORTE .DOCX ==================== -->
   <div id="report-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
     <div class="modal-dialog">
       <div class="modal-head">
         <div>
-          <span class="ai-model-pill">Gemini 4 Hydrogen • Plantilla TecNM / IT Apizaco</span>
-          <h3 id="report-modal-title">Generar Reporte Institucional (.docx)</h3>
+          <span class="modal-kicker">FORMATO INSTITUCIONAL • TECNM / IT APIZACO</span>
+          <h3 id="report-modal-title">Exportar Reporte de Práctica (.docx)</h3>
         </div>
-        <button id="btn-close-report-modal" class="secondary btn-small" type="button">✕</button>
+        <button id="btn-close-report-modal" class="secondary btn-icon-close" type="button" aria-label="Cerrar">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
       </div>
 
       <form id="report-form" class="modal-body">
@@ -374,33 +452,33 @@
         </label>
 
         <label class="form-field">
-          <span>Capturas de circuito / simulación (Proteus, Tinkercad o foto física)</span>
+          <span>Capturas de simulación o circuito (Proteus, Tinkercad o montaje físico)</span>
           <input id="rep-extra-images" type="file" accept="image/png,image/jpeg,image/webp" multiple />
           <small id="rep-img-hint" class="field-hint">
-            Si la práctica ya tiene esquema subido se incluye automáticamente; aquí puedes sumar capturas extra.
+            El diagrama del repositorio se adjunta automáticamente si está disponible.
           </small>
         </label>
 
         <label class="form-field">
-          <span>Detalles opcionales para orientar la redacción de Gemini</span>
+          <span>Observaciones técnicas adicionales (opcional)</span>
           <textarea
             id="rep-extra-notes"
             rows="2"
-            placeholder="Ej. Se simuló en Proteus 9.0 usando logicstates y barra de LEDs; o se probó físicamente en protoboard..."
+            placeholder="Ej. Simulación validada en Proteus 9.0 con logicstates y barra de LEDs..."
           ></textarea>
         </label>
 
         <label class="checkbox-row">
           <input id="rep-include-conclusion" type="checkbox" />
-          <span>Agregar sección extra de <strong>Conclusión</strong> al final del documento</span>
+          <span>Incluir apartado de <strong>Conclusión</strong> al cierre del documento</span>
         </label>
 
         <div id="rep-status-box" class="rep-status-box hidden" role="status"></div>
 
         <div class="modal-foot">
           <button id="btn-cancel-report" class="secondary" type="button">Cancelar</button>
-          <button id="btn-submit-report" class="btn-positive" type="submit">
-            ✨ Redactar con IA y Descargar .docx
+          <button id="btn-submit-report" class="btn-primary-solid" type="submit">
+            Generar documento .docx
           </button>
         </div>
       </form>
