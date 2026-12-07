@@ -109,6 +109,14 @@ function highlightLineTokens(line, lang) {
   return result || ' ';
 }
 
+export function highlightCode(codeText, lang = 'cpp') {
+  const normalized = String(codeText || '').replace(/\r\n/g, '\n');
+  return normalized
+    .split('\n')
+    .map((line) => highlightLineTokens(line, lang))
+    .join('\n');
+}
+
 export function renderCodeWithLineNumbers(codeText, lang = 'cpp') {
   const normalized = String(codeText || '').replace(/\r\n/g, '\n');
   const lines = normalized.split('\n');

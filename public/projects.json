@@ -4,28 +4,28 @@
       "id": "arduino",
       "name": "Arduino Mega 2560",
       "badgeClass": "mega",
-      "badgeLabel": "Arduino Mega 2560 (C++ / .hex)",
-      "menuTitle": "Prácticas Arduino Mega 2560",
-      "description": "Carga directa de binarios compilados (.hex) mediante protocolo STK500v2 por USB desde Chrome, Edge u Opera.",
+      "badgeLabel": "ATmega2560 • 5.0V • C++ / HEX",
+      "menuTitle": "Arduino Mega 2560",
+      "description": "Arquitectura AVR de 8 bits a 16 MHz con 54 líneas GPIO, 16 canales ADC de 10 bits y transferencia directa STK500v2 por Web Serial.",
       "specs": [
-        "ATmega2560 @ 16 MHz",
-        "54 GPIO / 15 PWM",
-        "STK500v2 Web Serial",
-        "C++ / .ino / .hex"
+        "MCU: ATmega2560",
+        "CLK: 16 MHz",
+        "LOGIC: 5.0 V",
+        "ISP: STK500v2"
       ]
     },
     "raspberry": {
       "id": "raspberry",
       "name": "Raspberry Pi Pico W",
       "badgeClass": "pico",
-      "badgeLabel": "Raspberry Pi Pico W (MicroPython)",
-      "menuTitle": "Prácticas Raspberry Pi Pico W",
-      "description": "Ejecución en tiempo real en RAM y guardado directo en memoria flash (main.py) mediante Raw REPL por USB.",
+      "badgeLabel": "RP2040 • 3.3V • MicroPython",
+      "menuTitle": "Raspberry Pi Pico W",
+      "description": "Doble núcleo ARM Cortex-M0+ a 133 MHz con transceptor inalámbrico CYW43439 (Wi-Fi / BLE) e interfaz interactiva Raw REPL.",
       "specs": [
-        "RP2040 Dual-Core",
-        "Wi-Fi CYW43439",
-        "Raw REPL Web Serial",
-        "MicroPython (.py)"
+        "MCU: RP2040",
+        "CLK: 133 MHz",
+        "LOGIC: 3.3 V",
+        "RADIO: CYW43439"
       ]
     }
   },
@@ -36,19 +36,30 @@
       "num": 1,
       "platform": "arduino",
       "placa": "mega",
-      "etiqueta": "Arduino Mega 2560 (C++ / .hex)",
-      "titulo": "Práctica 1: Blink en Arduino Mega 2560",
+      "etiqueta": "ATmega2560 • 5.0V • HEX",
+      "titulo": "Práctica 1: Conmutación Digital Temporizada (Blink)",
       "materia": "Microcontroladores",
       "semestre": "Ago–Dic 2026",
       "fecha": "2026-11-13",
-      "descripcion": "Conmutación temporizada del LED en el pin digital 13 con carga directa del binario compilado (.hex) usando STK500v2.",
+      "descripcion": "Conmutación periódica de salida digital a 0.5 Hz sobre PB7 (D13) con transferencia directa de binario compilado mediante protocolo STK500v2.",
       "tags": ["GPIO", "Salida Digital", "STK500v2"],
       "baudRate": 9600,
+      "pins3d": ["D13", "GND"],
+      "pinout": [
+        { "pin": "D13 (PB7)", "senal": "GPIO_OUT", "componente": "Ánodo LED + R1 (220 Ω)", "notas": "Salida CMOS 5.0 V, ~15 mA" },
+        { "pin": "GND", "senal": "0V_REF", "componente": "Cátodo LED", "notas": "Retorno común de tierra" }
+      ],
+      "bom": [
+        "1× Placa Arduino Mega 2560 (ATmega2560)",
+        "1× Diodo LED estándar 5 mm",
+        "1× Resistor película de carbón 220 Ω (1/4 W)",
+        "Protoboard y conductores puente AWG 22"
+      ],
       "codigoUrl": "./proyectos/arduinomega/Practica1/Practica1.ino",
       "hexUrl": "./proyectos/arduinomega/Practica1/Practica1.ino.hex",
       "esquemaUrl": "./proyectos/arduinomega/Practica1/Practica1.png",
       "readmeUrl": "./proyectos/arduinomega/Practica1/README.md",
-      "notasMarkdown": "## Objetivo\nComprobar la configuración de salidas digitales en el **ATmega2560** haciendo parpadear un LED cada segundo.\n\n## Lista de materiales (BOM)\n- 1x Placa **Arduino Mega 2560**\n- 1x LED de 5 mm\n- 1x Resistencia de **220 Ω**\n- Protoboard y cables puente\n\n## Conexiones clave\n- `Pin 13` → Resistencia 220 Ω → Ánodo del LED\n- `GND` → Cátodo del LED",
+      "notasMarkdown": "## Objetivo técnico\nVerificar la configuración de dirección de puerto (`DDRB` / `pinMode`) y temporización por retardo bloqueante sobre la línea `D13`.\n\n## Parámetros de operación\n- Frecuencia de ciclo: `0.5 Hz` (`T_on = 1000 ms`, `T_off = 1000 ms`)\n- Nivel lógico alto: `5.0 V`",
       "recursos": []
     },
     {
@@ -57,18 +68,29 @@
       "num": 2,
       "platform": "arduino",
       "placa": "mega",
-      "etiqueta": "Arduino Mega 2560 (C++ / .hex)",
-      "titulo": "Práctica 2: Control de LED con Botón (Pull-Up)",
+      "etiqueta": "ATmega2560 • 5.0V • HEX",
+      "titulo": "Práctica 2: Entrada Digital con Pull-Up Interno",
       "materia": "Microcontroladores",
       "semestre": "Ago–Dic 2026",
       "fecha": "2026-11-14",
-      "descripcion": "Lectura digital de un botón pulsador en el pin 8 utilizando resistencia pull-up interna (INPUT_PULLUP) para gobernar el LED del pin 13.",
-      "tags": ["GPIO", "Entrada Digital", "Pull-Up"],
+      "descripcion": "Lectura de interruptor momentáneo activo en bajo sobre PH5 (D8) utilizando la red pull-up interna del ATmega2560 para comandar D13.",
+      "tags": ["GPIO", "Pull-Up", "Entrada Digital"],
       "baudRate": 9600,
+      "pins3d": ["D8", "D13", "GND"],
+      "pinout": [
+        { "pin": "D8 (PH5)", "senal": "GPIO_IN_PU", "componente": "Pulsador SW1 (Terminal A)", "notas": "Pull-up interno ~20–50 kΩ a 5.0 V (activo en LOW)" },
+        { "pin": "D13 (PB7)", "senal": "GPIO_OUT", "componente": "LED indicador + R 220 Ω", "notas": "Conmuta a HIGH cuando D8 = LOW" },
+        { "pin": "GND", "senal": "0V_REF", "componente": "Pulsador SW1 (Terminal B) y Cátodo LED", "notas": "Referencia común" }
+      ],
+      "bom": [
+        "1× Arduino Mega 2560",
+        "1× Interruptor táctil momentáneo (Push-button 4 pines)",
+        "1× LED 5 mm + Resistor 220 Ω"
+      ],
       "codigoUrl": "./proyectos/arduinomega/Practica2/Practica2.ino",
       "hexUrl": "./proyectos/arduinomega/Practica2/Practica2.ino.hex",
       "esquemaUrl": "./proyectos/arduinomega/Practica2/Practica2.png",
-      "notasMarkdown": "## Objetivo\nImplementar lectura digital con lógica activa en bajo mediante `INPUT_PULLUP` sin requerir resistencia externa en el pulsador.\n\n## Lista de materiales (BOM)\n- 1x Arduino Mega 2560\n- 1x Push button de 4 terminales\n- 1x LED + Resistencia 220 Ω (o LED integrado en pin 13)\n\n## Conexiones clave\n- `Pin 8` → Terminal del botón pulsador (otro extremo a `GND`)\n- `Pin 13` → Salida de LED",
+      "notasMarkdown": "## Objetivo técnico\nSuprimir estados flotantes de alta impedancia en entradas digitales habilitando la resistencia interna de polarización (`INPUT_PULLUP`).",
       "recursos": []
     },
     {
@@ -77,18 +99,28 @@
       "num": 3,
       "platform": "arduino",
       "placa": "mega",
-      "etiqueta": "Arduino Mega 2560 (C++ / .hex)",
-      "titulo": "Práctica 3: Corrimiento de Bits en Puerto A",
+      "etiqueta": "ATmega2560 • 5.0V • HEX",
+      "titulo": "Práctica 3: Desplazamiento de Bits en Registro PORTA",
       "materia": "Microcontroladores",
       "semestre": "Ago–Dic 2026",
       "fecha": "2026-11-14",
-      "descripcion": "Manipulación directa de registros DDRA y PORTA (pines 22 al 29) mediante desplazamiento de bits para un barrido bidireccional.",
+      "descripcion": "Acceso directo a registros de E/S mapeados en memoria (DDRA y PORTA, pines D22–D29) para secuencias de corrimiento bidireccional.",
       "tags": ["Registros", "PORTA", "GPIO"],
       "baudRate": 9600,
+      "pins3d": ["D22_D29", "GND"],
+      "pinout": [
+        { "pin": "D22–D29 (PA0–PA7)", "senal": "PORTA[0:7]", "componente": "Barra de 8 LEDs + Red R 220 Ω ×8", "notas": "Escritura síncrona de 8 bits vía registro PORTA" },
+        { "pin": "GND", "senal": "0V_REF", "componente": "Cátodo común de barra LED", "notas": "Corriente pico por línea ~12 mA" }
+      ],
+      "bom": [
+        "1× Arduino Mega 2560",
+        "1× Barra gráfica de 8/10 LEDs (o 8× LEDs discretos)",
+        "8× Resistores 220 Ω / 330 Ω"
+      ],
       "codigoUrl": "./proyectos/arduinomega/Practica3/Practica3.ino",
       "hexUrl": "./proyectos/arduinomega/Practica3/Practica3.ino.hex",
       "esquemaUrl": "./proyectos/arduinomega/Practica3/Practica3.png",
-      "notasMarkdown": "## Objetivo\nControlar simultáneamente los 8 bits del **Puerto A** (`PA0..PA7`) a nivel de registro usando `DDRA` y desplazamientos `(1 << i)`.\n\n## Lista de materiales (BOM)\n- 1x Arduino Mega 2560\n- 8x LEDs (o barra de 8 LEDs)\n- 8x Resistencias de 220 Ω / 330 Ω\n\n## Mapeo de pines\n- `Pines 22 al 29` → `PA0` a `PA7` del ATmega2560",
+      "notasMarkdown": "## Objetivo técnico\nEjecutar manipulación atómica de puerto completo (`DDRA = 0xFF`, `PORTA = (1 << i)`) evitando la sobrecarga ciclo a ciclo de `digitalWrite()`.",
       "recursos": []
     },
     {
@@ -97,18 +129,30 @@
       "num": 4,
       "platform": "arduino",
       "placa": "mega",
-      "etiqueta": "Arduino Mega 2560 (C++ / .hex)",
-      "titulo": "Práctica 4: Contador Binario de 8 Bits",
+      "etiqueta": "ATmega2560 • 5.0V • HEX",
+      "titulo": "Práctica 4: Contador Binario Ascendente de 8 Bits",
       "materia": "Microcontroladores",
       "semestre": "Ago–Dic 2026",
       "fecha": "2026-11-14",
-      "descripcion": "Conteo ascendente cíclico de 0 a 255 desplegado en formato binario mediante bitRead() sobre 8 LEDs conectados a los pines 22–29.",
-      "tags": ["GPIO", "Binario", "Secuencias"],
+      "descripcion": "Representación binaria paralela de 0x00 a 0xFF mediante extracción de bits sobre el banco digital D22–D29 a intervalos de 200 ms.",
+      "tags": ["Binario", "PORTA", "GPIO"],
       "baudRate": 9600,
+      "pins3d": ["D22_D29", "GND"],
+      "pinout": [
+        { "pin": "D22 (PA0)", "senal": "BIT_0 (LSB)", "componente": "LED 0 + R 220 Ω", "notas": "Peso binario 2^0 = 1" },
+        { "pin": "D23–D28 (PA1–PA6)", "senal": "BIT_1..6", "componente": "LEDs 1 al 6 + R 220 Ω", "notas": "Pesos intermedios 2^1 a 2^6" },
+        { "pin": "D29 (PA7)", "senal": "BIT_7 (MSB)", "componente": "LED 7 + R 220 Ω", "notas": "Peso binario 2^7 = 128" },
+        { "pin": "GND", "senal": "0V_REF", "componente": "Retorno común LEDs", "notas": "Tierra digital" }
+      ],
+      "bom": [
+        "1× Arduino Mega 2560",
+        "8× LEDs o barra de segmentos",
+        "8× Resistores 220 Ω"
+      ],
       "codigoUrl": "./proyectos/arduinomega/Practica4/Practica4.ino",
       "hexUrl": "./proyectos/arduinomega/Practica4/Practica4.ino.hex",
       "esquemaUrl": "./proyectos/arduinomega/Practica4/Practica4.png",
-      "notasMarkdown": "## Objetivo\nRepresentar números enteros sin signo de 8 bits (`byte`, 0–255) extrayendo cada bit con `bitRead(contador, i)`.\n\n## Conexiones clave\n- `Pin 22` (LSB, bit 0) hasta `Pin 29` (MSB, bit 7) con sus resistencias limitadoras a `GND`.",
+      "notasMarkdown": "## Objetivo técnico\nDescomponer una variable entera sin signo de 8 bits (`byte`, rango `0..255`) sobre un bus paralelo de salida empleando `bitRead()`.",
       "recursos": []
     },
     {
@@ -117,18 +161,29 @@
       "num": 5,
       "platform": "arduino",
       "placa": "mega",
-      "etiqueta": "Arduino Mega 2560 (C++ / .hex)",
-      "titulo": "Práctica 5: Barra de Nivel con Potenciómetro",
+      "etiqueta": "ATmega2560 • 5.0V • HEX",
+      "titulo": "Práctica 5: Indicador Lineal de Nivel Analógico (ADC)",
       "materia": "Microcontroladores",
       "semestre": "Ago–Dic 2026",
       "fecha": "2026-11-15",
-      "descripcion": "Conversión analógico-digital en A0 escalada a 8 niveles para encender progresivamente una barra indicadora en los pines 22–29.",
+      "descripcion": "Digitalización de tensión continua en PF0 (A0, 10 bits) escalada linealmente a 8 umbrales luminosos sobre los pines D22–D29.",
       "tags": ["ADC", "Sensores", "GPIO"],
       "baudRate": 9600,
+      "pins3d": ["A0", "D22_D29", "5V", "GND"],
+      "pinout": [
+        { "pin": "A0 (PF0)", "senal": "ADC0_IN", "componente": "Cursor (Wiper) Potenciómetro 10 kΩ", "notas": "Rango 0–5.0 V, resolución 4.88 mV/LSB (10 bits)" },
+        { "pin": "D22–D29", "senal": "BAR_OUT[0:7]", "componente": "Barra de 8 LEDs + R 220 Ω", "notas": "Escala proporcional map(0..1023 -> 0..8)" },
+        { "pin": "5V / GND", "senal": "VREF / 0V", "componente": "Extremos del potenciómetro", "notas": "Alimentación del divisor resistivo" }
+      ],
+      "bom": [
+        "1× Arduino Mega 2560",
+        "1× Potenciómetro lineal 10 kΩ",
+        "8× LEDs + 8× Resistores 220 Ω"
+      ],
       "codigoUrl": "./proyectos/arduinomega/Practica5/Practica5.ino",
       "hexUrl": "./proyectos/arduinomega/Practica5/Practica5.ino.hex",
       "esquemaUrl": "./proyectos/arduinomega/Practica5/Practica5.png",
-      "notasMarkdown": "## Objetivo\nEscalar la lectura del convertidor ADC de 10 bits (`0..1023`) a un indicador visual tipo vúmetro de 8 segmentos.\n\n## Lista de materiales (BOM)\n- 1x Potenciómetro lineal de **10 kΩ** en `A0`\n- 8x LEDs + resistencias de 220 Ω en `Pines 22–29`",
+      "notasMarkdown": "## Objetivo técnico\nMuestrear el convertidor SAR ADC de 10 bits a intervalos de `20 ms` (`50 Hz`) y cuantizar la magnitud en una barra indicadora.",
       "recursos": []
     },
     {
@@ -137,18 +192,29 @@
       "num": 6,
       "platform": "arduino",
       "placa": "mega",
-      "etiqueta": "Arduino Mega 2560 (C++ / .hex)",
+      "etiqueta": "ATmega2560 • 5.0V • HEX",
       "titulo": "Práctica 6: Comparador de Umbral Analógico (Set Point)",
       "materia": "Microcontroladores",
       "semestre": "Ago–Dic 2026",
       "fecha": "2026-11-16",
-      "descripcion": "Comparación de voltaje analógico en A0 frente a un punto de ajuste (512) para activar o desactivar la salida del pin 13.",
+      "descripcion": "Evaluación de consigna analógica en A0 (umbral digital 512 ≈ 2.50 V) para conmutación todo-nada sobre la salida D13.",
       "tags": ["ADC", "Control", "GPIO"],
       "baudRate": 9600,
+      "pins3d": ["A0", "D13", "5V", "GND"],
+      "pinout": [
+        { "pin": "A0 (PF0)", "senal": "ADC0_IN", "componente": "Terminal central Potenciómetro 10 kΩ", "notas": "Umbral de disparo en código: >= 512 (~2.50 V)" },
+        { "pin": "D13 (PB7)", "senal": "ALARM_OUT", "componente": "LED testigo + R 220 Ω", "notas": "HIGH si V_A0 >= 2.50 V; LOW en caso contrario" },
+        { "pin": "5V / GND", "senal": "VCC / 0V", "componente": "Alimentación de potenciómetro y LED", "notas": "Referencia AVCC = 5.0 V" }
+      ],
+      "bom": [
+        "1× Arduino Mega 2560",
+        "1× Potenciómetro lineal 10 kΩ",
+        "1× LED 5 mm + Resistor 220 Ω"
+      ],
       "codigoUrl": "./proyectos/arduinomega/Practica6/Practica6.ino",
       "hexUrl": "./proyectos/arduinomega/Practica6/Practica6.ino.hex",
       "esquemaUrl": "./proyectos/arduinomega/Practica6/Practica6.png",
-      "notasMarkdown": "## Objetivo\nImplementar un control todo-nada (ON/OFF) por umbral analógico fijo en el punto medio del ADC (`512` ≈ `2.5 V`).\n\n## Conexiones clave\n- `A0` → Terminal central (wiper) del potenciómetro de 10 kΩ\n- `Pin 13` → LED indicador de superación de umbral",
+      "notasMarkdown": "## Objetivo técnico\nImplementar una etapa comparadora por software con punto de consigna (`Set Point = 512`) sobre el canal `ADC0`.",
       "recursos": []
     },
     {
@@ -157,18 +223,29 @@
       "num": 7,
       "platform": "arduino",
       "placa": "mega",
-      "etiqueta": "Arduino Mega 2560 (C++ / .hex)",
-      "titulo": "Práctica 7: Control y Consulta por Puerto Serie",
+      "etiqueta": "ATmega2560 • 5.0V • HEX",
+      "titulo": "Práctica 7: Telecontrol y Diagnóstico por UART",
       "materia": "Microcontroladores",
       "semestre": "Ago–Dic 2026",
       "fecha": "2026-11-16",
-      "descripcion": "Comunicación UART a 9600 bps para encender ('1'), apagar ('0') el LED del pin 13 y consultar el estado del botón ('?') en el pin 8.",
+      "descripcion": "Interfaz de comandos ASCII por USART0 a 9600 Bd ('1' activa D13, '0' desactiva D13 y '?' reporta el estado lógico de D8).",
       "tags": ["UART", "Serial", "GPIO"],
       "baudRate": 9600,
+      "pins3d": ["TX0_RX0", "D8", "D13", "GND"],
+      "pinout": [
+        { "pin": "D0 / D1 (PE0/PE1)", "senal": "USART0 RX/TX", "componente": "Puente USB-Serie ATmega16U2", "notas": "9600 Bd, 8N1 (conectado internamente al puerto USB)" },
+        { "pin": "D8 (PH5)", "senal": "BTN_IN_PU", "componente": "Pulsador de consulta a GND", "notas": "Consultado al recibir carácter ASCII '?'" },
+        { "pin": "D13 (PB7)", "senal": "CMD_OUT", "componente": "LED actuador + R 220 Ω", "notas": "Controlado por comandos '1' (ON) y '0' (OFF)" }
+      ],
+      "bom": [
+        "1× Arduino Mega 2560 + Cable USB Tipo B",
+        "1× Pulsador táctil",
+        "1× LED 5 mm + Resistor 220 Ω"
+      ],
       "codigoUrl": "./proyectos/arduinomega/practica7/practica7.ino",
       "hexUrl": "./proyectos/arduinomega/practica7/practica7.ino.hex",
       "esquemaUrl": "./proyectos/arduinomega/practica7/practica7.png",
-      "notasMarkdown": "## Objetivo\nEstablecer comunicación serie bidireccional PC ↔ Microcontrolador a **9600 baudios**.\n\n## Protocolo de comandos\n- Enviar `1` → Enciende el LED en `Pin 13`\n- Enviar `0` → Apaga el LED en `Pin 13`\n- Enviar `?` → Responde `1` si el botón en `Pin 8` está presionado o `0` si está libre",
+      "notasMarkdown": "## Protocolo serie (9600 8N1)\nPrueba esta práctica directamente desde la **Terminal Serie** inferior:\n- Transmitir `1` → Activa `D13`\n- Transmitir `0` → Desactiva `D13`\n- Transmitir `?` → Recibe `1` (pulsado) o `0` (libre)",
       "recursos": []
     },
     {
@@ -177,18 +254,29 @@
       "num": 8,
       "platform": "arduino",
       "placa": "mega",
-      "etiqueta": "Arduino Mega 2560 (C++ / .hex)",
-      "titulo": "Práctica 8: Doble Atenuación Cruzada PWM",
+      "etiqueta": "ATmega2560 • 5.0V • HEX",
+      "titulo": "Práctica 8: Modulación PWM Complementaria de Doble Canal",
       "materia": "Microcontroladores",
       "semestre": "Ago–Dic 2026",
       "fecha": "2026-11-16",
-      "descripcion": "Modulación complementaria por ancho de pulso (PWM) en los pines 6 y 5: mientras un LED incrementa su brillo, el otro disminuye.",
+      "descripcion": "Generación de rampas de ciclo de trabajo inversas (D y 255−D) sobre las salidas de temporizador D6 (PH3) y D5 (PE3).",
       "tags": ["PWM", "Timers", "GPIO"],
       "baudRate": 9600,
+      "pins3d": ["D5_D6", "GND"],
+      "pinout": [
+        { "pin": "D6 (PH3 / OC4A)", "senal": "PWM_CH1", "componente": "LED 1 + R 220 Ω", "notas": "PWM 8 bits (~490 Hz), ciclo directo 0–100%" },
+        { "pin": "D5 (PE3 / OC3A)", "senal": "PWM_CH2", "componente": "LED 2 + R 220 Ω", "notas": "PWM 8 bits (~490 Hz), ciclo complementario 100–0%" },
+        { "pin": "GND", "senal": "0V_REF", "componente": "Cátodos comunes", "notas": "Tierra común" }
+      ],
+      "bom": [
+        "1× Arduino Mega 2560",
+        "2× Diodos LED 5 mm",
+        "2× Resistores 220 Ω"
+      ],
       "codigoUrl": "./proyectos/arduinomega/practica8/practica8.ino",
       "hexUrl": "./proyectos/arduinomega/practica8/practica8.ino.hex",
       "esquemaUrl": "./proyectos/arduinomega/practica8/practica8.png",
-      "notasMarkdown": "## Objetivo\nGenerar señales PWM complementarias de 8 bits (`0..255` y `255 - i`) empleando `analogWrite()`.\n\n## Conexiones clave\n- `Pin 6 (PWM)` → Resistencia 220 Ω → LED 1\n- `Pin 5 (PWM)` → Resistencia 220 Ω → LED 2",
+      "notasMarkdown": "## Objetivo técnico\nControlar la potencia media entregada a dos cargas mediante modulación por ancho de pulso en fase opuesta sobre los temporizadores `Timer3` y `Timer4`.",
       "recursos": []
     },
     {
@@ -197,18 +285,29 @@
       "num": 9,
       "platform": "arduino",
       "placa": "mega",
-      "etiqueta": "Arduino Mega 2560 (C++ / .hex)",
-      "titulo": "Práctica 9: Secuencia Tricolor RGB con PWM",
+      "etiqueta": "ATmega2560 • 5.0V • HEX",
+      "titulo": "Práctica 9: Secuenciador Cromático RGB con Rampa PWM",
       "materia": "Microcontroladores",
       "semestre": "Ago–Dic 2026",
       "fecha": "2026-11-16",
-      "descripcion": "Conmutación secuencial de canales Rojo, Verde y Azul (pines 8, 9 y 10) combinada con barridos de intensidad en los pines PWM 5 y 6.",
+      "descripcion": "Habilitación secuencial de canales R, G y B (pines D8, D9 y D10) sincronizada con barridos continuos de modulación en D5 y D6.",
       "tags": ["PWM", "RGB", "Secuencias"],
       "baudRate": 9600,
+      "pins3d": ["D5_D6", "D8", "D9", "D10", "GND"],
+      "pinout": [
+        { "pin": "D8, D9, D10", "senal": "SEL_R / G / B", "componente": "Selectores de canal cromático + R 220 Ω", "notas": "Conmutación secuencial por color" },
+        { "pin": "D5, D6", "senal": "PWM_MOD", "componente": "Líneas de atenuación gradual", "notas": "Barrido 0..255 con paso de 5 ms" },
+        { "pin": "GND", "senal": "0V_REF", "componente": "Retorno común", "notas": "Tierra digital" }
+      ],
+      "bom": [
+        "1× Arduino Mega 2560",
+        "1× LED RGB (o 3× LEDs Rojo, Verde y Azul)",
+        "Resistores limitadores de 220 Ω"
+      ],
       "codigoUrl": "./proyectos/arduinomega/practica9/practica9.ino",
       "hexUrl": "./proyectos/arduinomega/practica9/practica9.ino.hex",
       "esquemaUrl": "./proyectos/arduinomega/practica9/practica9.png",
-      "notasMarkdown": "## Objetivo\nSincronizar selectores digitales de color RGB (`Pines 8, 9 y 10`) con barridos suaves de ciclo de trabajo PWM (`Pines 5 y 6`).",
+      "notasMarkdown": "## Objetivo técnico\nCombinar multiplexación de selección de color con rampas triangulares de ciclo de trabajo PWM.",
       "recursos": []
     },
     {
@@ -217,18 +316,29 @@
       "num": 10,
       "platform": "arduino",
       "placa": "mega",
-      "etiqueta": "Arduino Mega 2560 (C++ / .hex)",
-      "titulo": "Práctica 10: Control con Teclado Matricial 4x4",
+      "etiqueta": "ATmega2560 • 5.0V • HEX",
+      "titulo": "Práctica 10: Decodificación de Teclado Matricial 4×4",
       "materia": "Microcontroladores",
       "semestre": "Ago–Dic 2026",
       "fecha": "2026-11-16",
-      "descripcion": "Escaneo de teclado matricial de 16 teclas en los pines 22–29 usando la librería Keypad para controlar el encendido ('1') y apagado ('0').",
+      "descripcion": "Barrido por filas y columnas de matriz de 16 teclas en D22–D29 para control discreto de encendido ('1') y apagado ('0') en D13.",
       "tags": ["Keypad", "GPIO", "Entrada Digital"],
       "baudRate": 9600,
+      "pins3d": ["D22_D29", "D13", "GND"],
+      "pinout": [
+        { "pin": "D22–D25 (PA0–PA3)", "senal": "ROW_1..4", "componente": "Filas F1–F4 del teclado 4×4", "notas": "Barrido secuencial de filas" },
+        { "pin": "D26–D29 (PA4–PA7)", "senal": "COL_1..4", "componente": "Columnas C1–C4 del teclado 4×4", "notas": "Entradas con pull-up gestionadas por Keypad.h" },
+        { "pin": "D13 (PB7)", "senal": "ACT_OUT", "componente": "LED / Carga + R 220 Ω", "notas": "Tecla '1' = HIGH, Tecla '0' = LOW" }
+      ],
+      "bom": [
+        "1× Arduino Mega 2560",
+        "1× Teclado matricial de membrana o mecánico 4×4",
+        "1× LED 5 mm + Resistor 220 Ω"
+      ],
       "codigoUrl": "./proyectos/arduinomega/practica10/practica10.ino",
       "hexUrl": "./proyectos/arduinomega/practica10/practica10.ino.hex",
       "esquemaUrl": "./proyectos/arduinomega/practica10/practica10.png",
-      "notasMarkdown": "## Objetivo\nDecodificar pulsaciones en una matriz de 4 filas × 4 columnas conectada al bloque digital del Arduino Mega.\n\n## Conexiones clave\n- Filas `F1..F4` → `Pines 22, 23, 24, 25`\n- Columnas `C1..C4` → `Pines 26, 27, 28, 29`\n- Salida controlada → `Pin 13` (Tecla `1` = ON, Tecla `0` = OFF)",
+      "notasMarkdown": "## Objetivo técnico\nReducir la lectura de 16 interruptores a 8 líneas GPIO mediante multiplexación matricial 4×4.",
       "recursos": []
     },
     {
@@ -238,18 +348,21 @@
       "draft": true,
       "platform": "arduino",
       "placa": "mega",
-      "etiqueta": "Arduino Mega 2560 (C++ / .hex)",
+      "etiqueta": "ATmega2560 • 5.0V • HEX",
       "titulo": "Práctica 11 (En preparación)",
       "materia": "Microcontroladores",
       "semestre": "Ago–Dic 2026",
       "fecha": "2026-11-17",
-      "descripcion": "Espacio reservado en ./proyectos/arduinomega/Practica11/ para subir código fuente, binario .hex y diagrama.",
+      "descripcion": "Espacio reservado para futura práctica de laboratorio en Arduino Mega 2560.",
       "tags": ["Pendiente"],
       "baudRate": 9600,
+      "pins3d": [],
+      "pinout": [],
+      "bom": [],
       "codigoUrl": "./proyectos/arduinomega/Practica11/Practica11.ino",
       "hexUrl": "./proyectos/arduinomega/Practica11/Practica11.ino.hex",
       "esquemaUrl": "./proyectos/arduinomega/Practica11/Practica11.png",
-      "notasMarkdown": "## Práctica en preparación\nSube `Practica11.ino`, `Practica11.ino.hex` y `Practica11.png` en `./proyectos/arduinomega/Practica11/` y cambia `\"draft\": false` en `projects.json`.",
+      "notasMarkdown": "## Práctica en preparación\nAgrega los archivos de código y binario compilado cuando esté lista y cambia `\"draft\": false` en `projects.json`.",
       "recursos": []
     },
     {
@@ -258,18 +371,31 @@
       "num": 12,
       "platform": "arduino",
       "placa": "mega",
-      "etiqueta": "Arduino Mega 2560 (C++ / .hex)",
-      "titulo": "Práctica 12: Velocidad de Motor DC con PWM",
+      "etiqueta": "ATmega2560 • 5.0V • HEX",
+      "titulo": "Práctica 12: Regulación PWM de Velocidad para Motor DC",
       "materia": "Microcontroladores",
       "semestre": "Ago–Dic 2026",
       "fecha": "2026-11-19",
-      "descripcion": "Regulación continua de velocidad para un motor de corriente directa en el pin PWM 9 controlada desde un potenciómetro en A2.",
+      "descripcion": "Control de ciclo de trabajo en PH6 (D9, PWM) gobernado por referencia analógica en A2 para etapa de potencia de motor DC.",
       "tags": ["PWM", "Actuadores", "ADC"],
       "baudRate": 9600,
+      "pins3d": ["A2", "D9", "5V", "GND"],
+      "pinout": [
+        { "pin": "A2 (PF2)", "senal": "ADC2_REF", "componente": "Cursor Potenciómetro 10 kΩ", "notas": "Consigna analógica de velocidad (0–5.0 V)" },
+        { "pin": "D9 (PH6 / OC2B)", "senal": "PWM_DRV", "componente": "Base/Gate Transistor NPN/MOSFET (R 1 kΩ)", "notas": "PWM 8 bits (0–255); requiere diodo flyback 1N4007 en el motor" },
+        { "pin": "GND", "senal": "0V_COMMON", "componente": "Emisor/Source común con fuente externa", "notas": "Unir tierras de lógica y potencia" }
+      ],
+      "bom": [
+        "1× Arduino Mega 2560",
+        "1× Motor DC 5–12 V",
+        "1× Transistor TIP120 / IRLZ44N + Resistor base 1 kΩ",
+        "1× Diodo rectificador 1N4007 (protección contra FEM inversa)",
+        "1× Potenciómetro 10 kΩ"
+      ],
       "codigoUrl": "./proyectos/arduinomega/practica12/practica12.ino",
       "hexUrl": "./proyectos/arduinomega/practica12/practica12.ino.hex",
       "esquemaUrl": "./proyectos/arduinomega/practica12/practica12.png",
-      "notasMarkdown": "## Objetivo\nControlar la potencia entregada a un motor DC mediante PWM (`Pin 9`) usando etapa de potencia (transistor NPN / MOSFET + diodo flyback).\n\n## Conexiones clave\n- `A2` → Potenciómetro de referencia\n- `Pin 9 (PWM)` → Base/Compuerta del driver del motor",
+      "notasMarkdown": "## Notas eléctricas críticas\nNo alimentar el motor directamente desde el pin GPIO; emplear etapa conmutadora con diodo de libre circulación en antiparalelo.",
       "recursos": []
     },
     {
@@ -279,18 +405,21 @@
       "draft": true,
       "platform": "arduino",
       "placa": "mega",
-      "etiqueta": "Arduino Mega 2560 (C++ / .hex)",
+      "etiqueta": "ATmega2560 • 5.0V • HEX",
       "titulo": "Práctica 13 (En preparación)",
       "materia": "Microcontroladores",
       "semestre": "Ago–Dic 2026",
       "fecha": "2026-11-18",
-      "descripcion": "Espacio reservado en ./proyectos/arduinomega/Practica13/ para subir código fuente, binario .hex y diagrama.",
+      "descripcion": "Espacio reservado para futura práctica de laboratorio en Arduino Mega 2560.",
       "tags": ["Pendiente"],
       "baudRate": 9600,
+      "pins3d": [],
+      "pinout": [],
+      "bom": [],
       "codigoUrl": "./proyectos/arduinomega/Practica13/Practica13.ino",
       "hexUrl": "./proyectos/arduinomega/Practica13/Practica13.ino.hex",
       "esquemaUrl": "./proyectos/arduinomega/Practica13/Practica13.png",
-      "notasMarkdown": "## Práctica en preparación\nSube `Practica13.ino`, `Practica13.ino.hex` y `Practica13.png` en `./proyectos/arduinomega/Practica13/` y cambia `\"draft\": false` en `projects.json`.",
+      "notasMarkdown": "## Práctica en preparación\nCambia `\"draft\": false` en `projects.json` al publicar los archivos.",
       "recursos": []
     },
     {
@@ -299,18 +428,29 @@
       "num": 14,
       "platform": "arduino",
       "placa": "mega",
-      "etiqueta": "Arduino Mega 2560 (C++ / .hex)",
-      "titulo": "Práctica 14: Servomotor por Posiciones (0°–90°–180°)",
+      "etiqueta": "ATmega2560 • 5.0V • HEX",
+      "titulo": "Práctica 14: Posicionamiento Indexado de Servomotor",
       "materia": "Microcontroladores",
       "semestre": "Ago–Dic 2026",
       "fecha": "2026-11-18",
-      "descripcion": "Posicionamiento angular automático de un servomotor estándar en el pin 9 recorriendo 0°, 90° y 180° cada segundo.",
+      "descripcion": "Generación de tren de pulsos de 50 Hz en D9 mediante Servo.h para secuencias angulares exactas en 0°, 90° y 180°.",
       "tags": ["Servo", "Actuadores", "PWM"],
       "baudRate": 9600,
+      "pins3d": ["D9", "5V", "GND"],
+      "pinout": [
+        { "pin": "D9 (PH6)", "senal": "SERVO_PWM", "componente": "Línea de señal SG90 / MG90S (Naranja)", "notas": "Periodo 20 ms (50 Hz), pulso ~544–2400 µs" },
+        { "pin": "5V", "senal": "VCC_5V", "componente": "Alimentación Servo (Rojo)", "notas": "Usar fuente externa 5 V si el par demanda > 400 mA" },
+        { "pin": "GND", "senal": "0V_REF", "componente": "Tierra Servo (Marrón / Negro)", "notas": "Referencia común obligatoria" }
+      ],
+      "bom": [
+        "1× Arduino Mega 2560",
+        "1× Micro servomotor SG90 o MG90S (180°)",
+        "Cables puente macho-macho"
+      ],
       "codigoUrl": "./proyectos/arduinomega/Practica14/Practica14.ino",
       "hexUrl": "./proyectos/arduinomega/Practica14/Practica14.ino.hex",
       "esquemaUrl": "./proyectos/arduinomega/Practica14/Practica14.png",
-      "notasMarkdown": "## Objetivo\nGenerar pulsos de control de 50 Hz con `Servo.h` para ubicar el eje en ángulos exactos de `0°`, `90°` y `180°`.\n\n## Conexiones clave\n- Cable señal (naranja/amarillo) → `Pin 9`\n- Cable VCC (rojo) → `5V`\n- Cable tierra (marrón/negro) → `GND`",
+      "notasMarkdown": "## Objetivo técnico\nValidar los anchos de pulso correspondientes a los extremos mecánicos (`0°`, `90°` neutro y `180°`) con retardo de estabilización de `1000 ms`.",
       "recursos": []
     },
     {
@@ -319,18 +459,30 @@
       "num": 15,
       "platform": "arduino",
       "placa": "mega",
-      "etiqueta": "Arduino Mega 2560 (C++ / .hex)",
-      "titulo": "Práctica 15: Servomotor Controlado con Potenciómetro",
+      "etiqueta": "ATmega2560 • 5.0V • HEX",
+      "titulo": "Práctica 15: Control Proporcional de Servomotor por ADC",
       "materia": "Microcontroladores",
       "semestre": "Ago–Dic 2026",
       "fecha": "2026-11-18",
-      "descripcion": "Seguimiento angular proporcional en tiempo real de un servomotor (pin 9) a partir de la posición de un potenciómetro en A0.",
+      "descripcion": "Lazo abierto continuo que traduce la posición angular de un potenciómetro en A0 hacia el servomotor acoplado en D9.",
       "tags": ["Servo", "ADC", "Actuadores"],
       "baudRate": 9600,
+      "pins3d": ["A0", "D9", "5V", "GND"],
+      "pinout": [
+        { "pin": "A0 (PF0)", "senal": "ADC0_IN", "componente": "Cursor Potenciómetro 10 kΩ", "notas": "Lectura 0–1023 escalada a rango angular" },
+        { "pin": "D9 (PH6)", "senal": "SERVO_PWM", "componente": "Señal de control Servomotor", "notas": "Actualización continua a 50 Hz" },
+        { "pin": "5V / GND", "senal": "VCC / 0V", "componente": "Alimentación de potenciómetro y servo", "notas": "Desacoplar con capacitor 100 µF si hay rizado" }
+      ],
+      "bom": [
+        "1× Arduino Mega 2560",
+        "1× Servomotor SG90",
+        "1× Potenciómetro 10 kΩ",
+        "1× Capacitor electrolítico 100 µF (opcional filtrado)"
+      ],
       "codigoUrl": "./proyectos/arduinomega/practica15/practica15.ino",
       "hexUrl": "./proyectos/arduinomega/practica15/practica15.ino.hex",
       "esquemaUrl": "./proyectos/arduinomega/practica15/practica15.png",
-      "notasMarkdown": "## Objetivo\nControlar de forma continua el ángulo de un servomotor leyendo el canal analógico `A0`.",
+      "notasMarkdown": "## Objetivo técnico\nAcoplar una entrada analógica continua con la modulación temporal de posición de un servomecanismo.",
       "recursos": []
     },
     {
@@ -339,18 +491,30 @@
       "num": 16,
       "platform": "arduino",
       "placa": "mega",
-      "etiqueta": "Arduino Mega 2560 (C++ / .hex)",
-      "titulo": "Práctica 16: Termómetro Digital LM35 + LCD I2C",
+      "etiqueta": "ATmega2560 • 5.0V • HEX",
+      "titulo": "Práctica 16: Adquisición Térmica LM35 con Pantalla LCD I2C",
       "materia": "Microcontroladores",
       "semestre": "Ago–Dic 2026",
       "fecha": "2026-11-19",
-      "descripcion": "Medición de temperatura analógica con sensor lineal LM35 (10 mV/°C en A0) mostrada en pantalla LCD 16x2 mediante bus I2C (0x27).",
+      "descripcion": "Instrumentación de temperatura con sensor lineal LM35 (10 mV/°C en A0) y visualización en módulo alfanumérico LCD 16×2 vía bus I2C.",
       "tags": ["Sensores", "LCD I2C", "ADC"],
       "baudRate": 9600,
+      "pins3d": ["A0", "I2C_20_21", "5V", "GND"],
+      "pinout": [
+        { "pin": "A0 (PF0)", "senal": "LM35_VOUT", "componente": "Salida analógica LM35 (Pin central)", "notas": "Factor de escala lineal: 10.0 mV / °C" },
+        { "pin": "D20 (PD1 / SDA)", "senal": "I2C_SDA", "componente": "SDA Módulo PCF8574 (LCD 16×2)", "notas": "Datos serie bidireccionales I2C (Dir: 0x27 / 0x3F)" },
+        { "pin": "D21 (PD0 / SCL)", "senal": "I2C_SCL", "componente": "SCL Módulo PCF8574 (LCD 16×2)", "notas": "Reloj I2C 100 kHz" },
+        { "pin": "5V / GND", "senal": "VCC / 0V", "componente": "Alimentación LM35 y Backlight LCD", "notas": "Tensión regulada 5.0 V" }
+      ],
+      "bom": [
+        "1× Arduino Mega 2560",
+        "1× Sensor de temperatura de precisión LM35 (TO-92)",
+        "1× Pantalla LCD 16×2 con interfaz I2C (PCF8574)"
+      ],
       "codigoUrl": "./proyectos/arduinomega/practica16/practica16.ino",
       "hexUrl": "./proyectos/arduinomega/practica16/practica16.ino.hex",
       "esquemaUrl": "./proyectos/arduinomega/practica16/practica16.png",
-      "notasMarkdown": "## Objetivo\nAdquirir temperatura ambiente con un sensor **LM35** y desplegarla en un módulo **LCD 16x2 con interfaz I2C**.\n\n## Conexiones clave en Arduino Mega 2560\n- `LM35 Vout` → `A0`\n- `LCD SDA` → `Pin 20 (SDA)`\n- `LCD SCL` → `Pin 21 (SCL)`\n- Dirección I2C configurada: `0x27` (alternativa común: `0x3F`)",
+      "notasMarkdown": "## Ecuación de conversión\n`T (°C) = (5.0 * ADC * 100.0) / 1024.0`.\nEn Arduino Mega 2560 el bus hardware TWI/I2C reside en `D20 (SDA)` y `D21 (SCL)`.",
       "recursos": []
     },
     {
@@ -359,18 +523,31 @@
       "num": 17,
       "platform": "arduino",
       "placa": "mega",
-      "etiqueta": "Arduino Mega 2560 (C++ / .hex)",
-      "titulo": "Práctica 17: Sensor Digital DS18B20 + LCD I2C",
+      "etiqueta": "ATmega2560 • 5.0V • HEX",
+      "titulo": "Práctica 17: Termometría Digital 1-Wire (DS18B20) + LCD I2C",
       "materia": "Microcontroladores",
       "semestre": "Ago–Dic 2026",
       "fecha": "2026-11-19",
-      "descripcion": "Lectura digital de temperatura por bus 1-Wire con sensor Dallas DS18B20 en el pin 9 y despliegue en pantalla LCD 16x2 I2C.",
+      "descripcion": "Lectura digital de temperatura mediante bus 1-Wire con sonda Dallas DS18B20 en D9 y despliegue sobre pantalla LCD 16×2 I2C.",
       "tags": ["Sensores", "LCD I2C", "OneWire"],
       "baudRate": 9600,
+      "pins3d": ["D9", "I2C_20_21", "5V", "GND"],
+      "pinout": [
+        { "pin": "D9 (PH6)", "senal": "1WIRE_DQ", "componente": "Línea de datos DS18B20 + Pull-up 4.7 kΩ", "notas": "Colector abierto; requiere resistor externo 4.7 kΩ a 5V" },
+        { "pin": "D20 (SDA)", "senal": "I2C_SDA", "componente": "SDA LCD 16×2 I2C (0x27)", "notas": "Bus I2C hardware" },
+        { "pin": "D21 (SCL)", "senal": "I2C_SCL", "componente": "SCL LCD 16×2 I2C (0x27)", "notas": "Reloj I2C 100 kHz" },
+        { "pin": "5V / GND", "senal": "VDD / GND", "componente": "Alimentación activa DS18B20 y LCD", "notas": "Resolución configurable 9–12 bits" }
+      ],
+      "bom": [
+        "1× Arduino Mega 2560",
+        "1× Sensor digital DS18B20 (encapsulado TO-92 o sonda sumergible)",
+        "1× Resistor pull-up 4.7 kΩ",
+        "1× Pantalla LCD 16×2 con adaptador I2C"
+      ],
       "codigoUrl": "./proyectos/arduinomega/practica17/practica17.ino",
       "hexUrl": "./proyectos/arduinomega/practica17/practica17.ino.hex",
       "esquemaUrl": "./proyectos/arduinomega/practica17/practica17.png",
-      "notasMarkdown": "## Objetivo\nComunicar el microcontrolador mediante protocolo **1-Wire** con una sonda digital **DS18B20** y presentar la lectura en °C por I2C.\n\n## Conexiones clave\n- `DS18B20 DQ` → `Pin 9` (con resistencia pull-up de **4.7 kΩ** a `5V`)\n- `LCD I2C` → `Pin 20 (SDA)` y `Pin 21 (SCL)`",
+      "notasMarkdown": "## Notas de diseño\nEl bus **1-Wire** exige una resistencia pull-up externa de `4.7 kΩ` entre la línea `DQ (D9)` y `5V` para asegurar los tiempos de subida del protocolo.",
       "recursos": []
     },
     {
@@ -379,21 +556,32 @@
       "num": 1,
       "platform": "raspberry",
       "placa": "pico",
-      "etiqueta": "Raspberry Pi Pico W (MicroPython)",
-      "titulo": "Práctica 1: Parpadeo de LED en GP15 (Blink)",
+      "etiqueta": "RP2040 • 3.3V • MicroPython",
+      "titulo": "Práctica 1: Conmutación Digital en GP15 (Blink)",
       "materia": "Microcontroladores",
       "semestre": "Ago–Dic 2026",
       "fecha": "2026-11-27",
-      "descripcion": "Conmutación digital periódica cada 0.5 segundos sobre la salida GP15 en MicroPython para Raspberry Pi Pico W.",
+      "descripcion": "Generación de señal cuadrada de 1 Hz (500 ms semiperiodo) sobre el pin GP15 del RP2040 mediante machine.Pin en MicroPython.",
       "tags": ["MicroPython", "GPIO", "Salida Digital"],
       "baudRate": 115200,
+      "pins3d": ["GP15", "GND"],
+      "pinout": [
+        { "pin": "GP15 (Pin físico 20)", "senal": "SIO_OUT", "componente": "Ánodo LED + Resistor 220 Ω", "notas": "Lógica LVTTL 3.3 V (máx. recomendado 4–8 mA por pad)" },
+        { "pin": "GND (Pin físico 18/23)", "senal": "0V_REF", "componente": "Cátodo LED", "notas": "Retorno común de tierra" }
+      ],
+      "bom": [
+        "1× Raspberry Pi Pico W (RP2040)",
+        "1× Diodo LED 5 mm",
+        "1× Resistor 220 Ω",
+        "Protoboard y cables puente"
+      ],
       "codigoUrl": "./proyectos/picow/practica1/practica1.py",
       "esquemaUrl": "./proyectos/picow/practica1/practica1.png",
-      "notasMarkdown": "## Objetivo\nConfigurar el pin `GP15` como salida digital en el microcontrolador **RP2040** empleando `machine.Pin` y generar una onda cuadrada de 1 Hz.\n\n## Conexiones clave\n- `GP15` → Resistencia 220 Ω → Ánodo del LED\n- `GND` → Cátodo del LED",
+      "notasMarkdown": "## Especificaciones eléctricas\nLos pines GPIO del **RP2040** operan estrictamente a **3.3 V** (no son tolerantes a 5 V).",
       "recursos": [
         {
-          "titulo": "Proyecto de simulación Proteus (.pdsprj)",
-          "tipo": "Proteus 8/9 Project",
+          "titulo": "Esquemático de simulación Proteus (.pdsprj)",
+          "tipo": "Proteus Project",
           "url": "./proyectos/picow/practica1/New Project.pdsprj"
         }
       ]
@@ -404,17 +592,28 @@
       "num": 2,
       "platform": "raspberry",
       "placa": "pico",
-      "etiqueta": "Raspberry Pi Pico W (MicroPython)",
-      "titulo": "Práctica 2: Control de LED con Botón (Pull-Up)",
+      "etiqueta": "RP2040 • 3.3V • MicroPython",
+      "titulo": "Práctica 2: Entrada Digital con Pull-Up Interno (GP14)",
       "materia": "Microcontroladores",
       "semestre": "Ago–Dic 2026",
       "fecha": "2026-11-27",
-      "descripcion": "Lectura de pulsador en GP14 con resistencia interna Pin.PULL_UP y filtro antirrebote para accionar la salida GP15.",
+      "descripcion": "Muestreo de interruptor en GP14 con red Pin.PULL_UP interna y filtro temporal antirrebote de 20 ms para gobernar GP15.",
       "tags": ["MicroPython", "Pull-Up", "GPIO"],
       "baudRate": 115200,
+      "pins3d": ["GP14", "GP15", "GND"],
+      "pinout": [
+        { "pin": "GP14 (Pin físico 19)", "senal": "SIO_IN_PU", "componente": "Pulsador SW1 a GND", "notas": "Pull-up interno ~50–80 kΩ a 3.3 V; activo en nivel 0" },
+        { "pin": "GP15 (Pin físico 20)", "senal": "SIO_OUT", "componente": "LED indicador + R 220 Ω", "notas": "Salida 3.3 V activa mientras SW1 permanece cerrado" },
+        { "pin": "GND (Pin físico 18)", "senal": "0V_REF", "componente": "Común de SW1 y LED", "notas": "Tierra digital" }
+      ],
+      "bom": [
+        "1× Raspberry Pi Pico W",
+        "1× Pulsador táctil de 4 terminales",
+        "1× LED + Resistor 220 Ω"
+      ],
       "codigoUrl": "./proyectos/picow/Practica2/Praactica2.py",
       "esquemaUrl": "./proyectos/picow/Practica2/Practica2.png",
-      "notasMarkdown": "## Objetivo\nLeer una entrada digital activa en bajo (`GP14` con `Pin.PULL_UP`) para controlar en tiempo real el encendido de `GP15`.",
+      "notasMarkdown": "## Objetivo técnico\nGestionar entradas digitales con polarización interna en el bloque de pads del RP2040 y supresión de rebotes mecánicos.",
       "recursos": []
     },
     {
@@ -423,17 +622,27 @@
       "num": 3,
       "platform": "raspberry",
       "placa": "pico",
-      "etiqueta": "Raspberry Pi Pico W (MicroPython)",
-      "titulo": "Práctica 3: Corrimiento Bidireccional de 8 LEDs",
+      "etiqueta": "RP2040 • 3.3V • MicroPython",
+      "titulo": "Práctica 3: Registro de Corrimiento por Software (GP0–GP7)",
       "materia": "Microcontroladores",
       "semestre": "Ago–Dic 2026",
       "fecha": "2026-11-27",
-      "descripcion": "Desplazamiento secuencial de bits (<< y >>) sobre un bus de 8 salidas digitales (GP0 a GP7) en Raspberry Pi Pico W.",
+      "descripcion": "Desplazamiento bidireccional de máscara binaria sobre las 8 líneas consecutivas GP0–GP7 con periodo de paso de 120 ms.",
       "tags": ["MicroPython", "Secuencias", "GPIO"],
       "baudRate": 115200,
+      "pins3d": ["GP0_GP7", "GND"],
+      "pinout": [
+        { "pin": "GP0–GP7 (Pines 1..10)", "senal": "BUS_OUT[0:7]", "componente": "Barra de 8 LEDs + 8× R 220 Ω", "notas": "Lógica 3.3 V; corriente total de banco < 50 mA" },
+        { "pin": "GND (Pin 3 / Pin 8)", "senal": "0V_REF", "componente": "Cátodo común de barra LED", "notas": "Retorno de tierra" }
+      ],
+      "bom": [
+        "1× Raspberry Pi Pico W",
+        "1× Barra de 8 LEDs (o 8× LEDs discretos)",
+        "8× Resistores 220 Ω / 330 Ω"
+      ],
       "codigoUrl": "./proyectos/picow/Practica 3/Practica3.py",
       "esquemaUrl": "./proyectos/picow/Practica 3/Practica3.png",
-      "notasMarkdown": "## Objetivo\nImplementar operadores de desplazamiento binario sobre un arreglo de 8 pines (`GP0..GP7`) invirtiendo la dirección en los extremos.",
+      "notasMarkdown": "## Objetivo técnico\nOperar desplazamientos lógicos `<<` y `>>` sobre un octeto mapeado dinámicamente a una lista de objetos `Pin`.",
       "recursos": []
     },
     {
@@ -442,17 +651,29 @@
       "num": 4,
       "platform": "raspberry",
       "placa": "pico",
-      "etiqueta": "Raspberry Pi Pico W (MicroPython)",
-      "titulo": "Práctica 4: Contador Binario de 8 Bits (0–255)",
+      "etiqueta": "RP2040 • 3.3V • MicroPython",
+      "titulo": "Práctica 4: Contador Binario de 8 Bits en GP0–GP7",
       "materia": "Microcontroladores",
       "semestre": "Ago–Dic 2026",
       "fecha": "2026-11-27",
-      "descripcion": "Despliegue binario ascendente de 0 a 255 extrayendo cada bit con desplazamiento y máscara sobre los pines GP0–GP7.",
+      "descripcion": "Conteo secuencial de 0 a 255 proyectado bit a bit mediante enmascaramiento sobre el banco inferior GP0–GP7.",
       "tags": ["MicroPython", "Binario", "GPIO"],
       "baudRate": 115200,
+      "pins3d": ["GP0_GP7", "GND"],
+      "pinout": [
+        { "pin": "GP0 (Pin 1)", "senal": "BIT_0 (LSB)", "componente": "LED 0 + R 330 Ω", "notas": "Bit menos significativo" },
+        { "pin": "GP1–GP6", "senal": "BIT_1..6", "componente": "LEDs 1 al 6 + R 330 Ω", "notas": "Bits intermedios" },
+        { "pin": "GP7 (Pin 10)", "senal": "BIT_7 (MSB)", "componente": "LED 7 + R 330 Ω", "notas": "Bit más significativo" },
+        { "pin": "GND (Pin 8)", "senal": "0V_REF", "componente": "Retorno común", "notas": "Usar 330 Ω para limitar corriente total con 8 bits en 1" }
+      ],
+      "bom": [
+        "1× Raspberry Pi Pico W",
+        "8× LEDs",
+        "8× Resistores 330 Ω"
+      ],
       "codigoUrl": "./proyectos/picow/Practica 4/Practica4.py",
       "esquemaUrl": "./proyectos/picow/Practica 4/Practica4.png",
-      "notasMarkdown": "## Objetivo\nVisualizar el conteo binario completo de un byte (`0..255`) sobre los pines `GP0` (LSB) al `GP7` (MSB).",
+      "notasMarkdown": "## Nota de diseño eléctrico\nCon los 8 bits encendidos simultáneamente (`0xFF`), resistores de `330 Ω` mantienen la corriente total del puerto muy por debajo del límite de `50 mA` del RP2040.",
       "recursos": []
     },
     {
@@ -461,17 +682,29 @@
       "num": 5,
       "platform": "raspberry",
       "placa": "pico",
-      "etiqueta": "Raspberry Pi Pico W (MicroPython)",
-      "titulo": "Práctica 5: Contador 01–99 en Display 7 Segmentos Multiplexado",
+      "etiqueta": "RP2040 • 3.3V • MicroPython",
+      "titulo": "Práctica 5: Multiplexado Temporal de Display 7 Segmentos Doble",
       "materia": "Microcontroladores",
       "semestre": "Ago–Dic 2026",
       "fecha": "2026-11-27",
-      "descripcion": "Multiplexación temporal sin bloqueo (ticks_ms) de dos displays de 7 segmentos (GP0–GP6 y selectores GP8/GP9).",
+      "descripcion": "Conteo no bloqueante 01–99 mediante planificación con ticks_ms() y barrido de 100 Hz sobre segmentos GP0–GP6 y habilitadores GP8/GP9.",
       "tags": ["MicroPython", "Display 7-Seg", "Multiplexado"],
       "baudRate": 115200,
+      "pins3d": ["GP0_GP7", "GP8_GP9", "3V3", "GND"],
+      "pinout": [
+        { "pin": "GP0–GP6", "senal": "SEG_A..G", "componente": "Segmentos a, b, c, d, e, f, g + 7× R 220 Ω", "notas": "Tabla configurable Ánodo Común / Cátodo Común" },
+        { "pin": "GP8 (Pin 11)", "senal": "DIG_TENS", "componente": "Habilitación dígito Decenas (D1)", "notas": "Ventana de refresco: 5 ms (100 Hz por par)" },
+        { "pin": "GP9 (Pin 12)", "senal": "DIG_UNITS", "componente": "Habilitación dígito Unidades (D2)", "notas": "Apagado previo anti-ghosting entre conmutaciones" }
+      ],
+      "bom": [
+        "1× Raspberry Pi Pico W",
+        "1× Display 7 segmentos de 2 dígitos (Ánodo o Cátodo común)",
+        "7× Resistores 220 Ω",
+        "2× Transistores PNP/NPN (opcional para mayor brillo)"
+      ],
       "codigoUrl": "./proyectos/picow/Practica 5/practica5.py",
       "esquemaUrl": "./proyectos/picow/Practica 5/practica5.png",
-      "notasMarkdown": "## Objetivo\nControlar un display doble de 7 segmentos mediante tabla de verdad y multiplexado por división de tiempo sin parpadeo ni efecto fantasma.\n\n## Conexiones clave\n- Segmentos `a..g` → `GP0..GP6`\n- Habilitación decenas y unidades → `GP8` y `GP9`",
+      "notasMarkdown": "## Arquitectura sin bloqueo\nEl uso de `time.ticks_ms()` y `time.ticks_diff()` desacopla la base de tiempo del contador (`500 ms`) respecto al lazo rápido de persistencia retiniana (`5 ms` por dígito).",
       "recursos": []
     },
     {
@@ -480,17 +713,28 @@
       "num": 6,
       "platform": "raspberry",
       "placa": "pico",
-      "etiqueta": "Raspberry Pi Pico W (MicroPython)",
-      "titulo": "Práctica 6: Control de Salida con Teclado Matricial 4x4",
+      "etiqueta": "RP2040 • 3.3V • MicroPython",
+      "titulo": "Práctica 6: Escaneo de Teclado Matricial 4×4 con Pull-Down",
       "materia": "Microcontroladores",
       "semestre": "Ago–Dic 2026",
       "fecha": "2026-11-27",
-      "descripcion": "Barrido de matriz 4x4 (filas GP0–GP3, columnas GP4–GP7 con PULL_DOWN) y antirrebote para conmutar GP15.",
-      "tags": ["MicroPython", "Keypad", "GPIO"],
+      "descripcion": "Exploración matricial activa en alto (filas GP0–GP3, columnas GP4–GP7 con Pin.PULL_DOWN) y telemetría USB para gobernar GP15.",
+      "tags": ["MicroPython", "Keypad", "UART"],
       "baudRate": 115200,
+      "pins3d": ["GP0_GP7", "GP15", "GND"],
+      "pinout": [
+        { "pin": "GP0–GP3", "senal": "ROW_OUT[1:4]", "componente": "Filas F1–F4 del teclado matricial", "notas": "Excitación secuencial a 3.3 V con espera de 50 µs" },
+        { "pin": "GP4–GP7", "senal": "COL_IN_PD[1:4]", "componente": "Columnas C1–C4 del teclado matricial", "notas": "Entradas con resistencia Pin.PULL_DOWN interna" },
+        { "pin": "GP15 (Pin 20)", "senal": "CTRL_OUT", "componente": "LED o etapa de potencia + R 220 Ω", "notas": "Tecla '1' activa salida, Tecla '0' desactiva" }
+      ],
+      "bom": [
+        "1× Raspberry Pi Pico W",
+        "1× Teclado matricial 4×4",
+        "1× LED + Resistor 220 Ω"
+      ],
       "codigoUrl": "./proyectos/picow/Practica 6/practica6.py",
       "esquemaUrl": "./proyectos/picow/Practica 6/practica6.png",
-      "notasMarkdown": "## Objetivo\nEscanear un teclado matricial 4×4 en MicroPython con estabilización en microsegundos y reporte por consola USB.",
+      "notasMarkdown": "## Estabilidad de lectura\nIncluye retardo de asentamiento capacitivo de `50 µs` (`sleep_us(50)`) antes de muestrear las columnas para cables largos en protoboard.",
       "recursos": []
     },
     {
@@ -499,17 +743,31 @@
       "num": 7,
       "platform": "raspberry",
       "placa": "pico",
-      "etiqueta": "Raspberry Pi Pico W (MicroPython)",
-      "titulo": "Práctica 7: Control de Motor DC (L298N) por Bluetooth BLE",
+      "etiqueta": "RP2040 • 3.3V • MicroPython",
+      "titulo": "Práctica 7: Control de Puente H (L298N) vía Bluetooth BLE",
       "materia": "Microcontroladores",
       "semestre": "Ago–Dic 2026",
       "fecha": "2026-11-27",
-      "descripcion": "Servicio inalámbrico Nordic UART sobre Bluetooth Low Energy (PicoDC) para controlar giro y velocidad PWM de un motor con puente H L298N.",
+      "descripcion": "Servidor GATT Nordic UART Service sobre BLE ('PicoDC') con control de giro (GP14/GP15), PWM de 16 bits a 1 kHz (GP13) y paro seguro.",
       "tags": ["MicroPython", "Bluetooth BLE", "PWM", "Actuadores"],
       "baudRate": 115200,
+      "pins3d": ["GP13", "GP14", "GP15", "CYW43_BLE", "GND"],
+      "pinout": [
+        { "pin": "GP13 (Pin 17)", "senal": "PWM_ENA", "componente": "Entrada ENA del módulo Puente H L298N", "notas": "PWM 1 kHz, resolución 16 bits (duty_u16 0..65535)" },
+        { "pin": "GP14 (Pin 19)", "senal": "DIR_IN1", "componente": "Entrada IN1 del módulo L298N", "notas": "Control de polaridad del puente H" },
+        { "pin": "GP15 (Pin 20)", "senal": "DIR_IN2", "componente": "Entrada IN2 del módulo L298N", "notas": "Control de polaridad complementaria" },
+        { "pin": "CYW43439 RF", "senal": "BLE_NUS", "componente": "Antena PCB 2.4 GHz integrada", "notas": "UUID Nordic UART; auto-stop en desconexión" },
+        { "pin": "GND", "senal": "0V_COMMON", "componente": "GND común entre Pico W y fuente L298N", "notas": "Indispensable compartir referencia de tierra" }
+      ],
+      "bom": [
+        "1× Raspberry Pi Pico W",
+        "1× Módulo driver de doble puente H L298N",
+        "1× Motorreductor DC 6–12 V + Fuente externa",
+        "Smartphone con cliente BLE UART (nRF Connect / Serial Bluetooth Terminal)"
+      ],
       "codigoUrl": "./proyectos/picow/Practica 7/practica7.py",
       "esquemaUrl": "./proyectos/picow/Practica 7/practica7.png",
-      "notasMarkdown": "## Objetivo\nImplementar un periférico **BLE GATT (Nordic UART Service)** en el chip `CYW43439` para comandar dirección (`IN1=GP14`, `IN2=GP15`) y velocidad PWM de 16 bits (`ENA=GP13`) con paro seguro por desconexión.",
+      "notasMarkdown": "## Comandos BLE (Dispositivo `PicoDC`)\n- `1` o `F` → Giro adelante\n- `2` o `R` → Giro en reversa\n- `0` o `S` → Paro inmediato\n- `V0`..`V100` → Ajuste porcentual de ciclo PWM",
       "recursos": []
     }
   ]

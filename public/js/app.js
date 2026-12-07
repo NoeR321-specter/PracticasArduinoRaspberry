@@ -1,7 +1,14 @@
-import { loadProjectCatalog } from './projects.js';
-import { createMissingSchematicSvg } from './schematics.js';
-import { renderCodeWithLineNumbers, renderSimpleMarkdown } from './syntax.js';
+import {
+  loadProjectCatalog,
+  getCachedCodeSync,
+  fetchAndCacheProjectCode,
+  prefetchAllProjectCodes
+} from './projects.js';
+import { renderPinoutAndBomHtml } from './schematics.js';
+import { renderSimpleMarkdown } from './syntax.js';
 import { initHardwareScene3D } from './scene3d.js';
+import { createSerialInstrument } from './serial-instrument.js';
+import { createLiveCodeEditor } from './code-editor.js';
 import { PicoWController } from './pico-repl.js';
 import { flashMega2560 } from './mega-uploader.js';
 import { buildInstitutionalReportDocx, loadImageForDocx } from './docx-report.js';
@@ -16,6 +23,11 @@ const homeStage = document.getElementById('home-3d-stage');
 const platformMenu = document.getElementById('platform-menu');
 const boardInspectHud = document.getElementById('board-inspect-hud');
 const labWorkspace = document.getElementById('lab-workspace');
+
+// Controles CAD 3D (Vista 3D / Pinout Cenital + lectura de pines)
+const btnCam3dEl = document.getElementById('btn-cam-3d');
+const btnCamTopdownEl = document.getElementById('btn-cam-topdown');
+const hudPinTextEl = document.getElementById('hud-pin-text');
 
 // Tarjetas inferiores y selectores de plataforma
 const countArduino = document.getElementById('count-arduino');
@@ -39,7 +51,7 @@ const btnMenuBack = document.getElementById('btn-menu-back');
 const btnReturnMenu = document.getElementById('btn-return-menu');
 const btnReturn3d = document.getElementById('btn-return-3d');
 
-// Barra lateral escalable (buscador, plataforma, tags, acordeones, borradores)
+// Barra lateral izquierda
 const sidebarSearchEl = document.getElementById('sidebar-search');
 const sidebarFilters = document.querySelectorAll('[data-filter]');
 const sidebarTagFiltersEl = document.getElementById('sidebar-tag-filters');
@@ -50,11 +62,14 @@ const btnToggleDraftsEl = document.getElementById('btn-toggle-drafts');
 const titleEl = document.getElementById('proj-title');
 const boardEl = document.getElementById('proj-board');
 const courseMetaEl = document.getElementById('proj-course-meta');
+const baudMetaEl = document.getElementById('proj-baud-meta');
 const draftBadgeEl = document.getElementById('proj-draft-badge');
 const descEl = document.getElementById('proj-desc');
 const webserialNoticeEl = document.getElementById('webserial-notice');
 const codeFilenameLabelEl = document.getElementById('code-filename-label');
 const codeLangPillEl = document.getElementById('code-lang-pill');
+const codeModifiedPillEl = document.getElementById('code-modified-pill');
+const btnResetCodeEl = document.getElementById('btn-reset-code');
 const codeEl = document.getElementById('proj-code');
 const actionsEl = document.getElementById('proj-actions');
 const downloadsEl = document.getElementById('proj-downloads');
@@ -64,32 +79,50 @@ const progressBar = document.getElementById('progress-bar');
 const btnCopyEl = document.getElementById('btn-copy');
 const localHexInput = document.getElementById('local-hex-input');
 
-// Pestañas de documentación (Esquema | Notas / BOM | Recursos)
+// Pestañas de documentación (Esquema | Pinout / BOM | Notas | Archivos)
 const docTabButtons = document.querySelectorAll('[data-doc-tab]');
+const tabBtnEsquemaEl = document.getElementById('tab-btn-esquema');
+const tabBtnPinoutEl = document.getElementById('tab-btn-pinout');
 const schematicToolbarEl = document.getElementById('schematic-toolbar');
 const tabPanelEsquema = document.getElementById('tab-panel-esquema');
+const tabPanelPinout = document.getElementById('tab-panel-pinout');
 const tabPanelNotas = document.getElementById('tab-panel-notas');
 const tabPanelRecursos = document.getElementById('tab-panel-recursos');
 const schematicSurfaceEl = document.getElementById('schematic-surface');
+const schematicFallbackSheetEl = document.getElementById('schematic-fallback-sheet');
 const schematicClickTarget = document.getElementById('schematic-click-target');
 const schematicEl = document.getElementById('proj-schematic');
 const btnSchematicBgEl = document.getElementById('btn-schematic-bg');
 const btnOpenLightboxEl = document.getElementById('btn-open-lightbox');
+const projPinoutBodyEl = document.getElementById('proj-pinout-body');
 const projNotesBodyEl = document.getElementById('proj-notes-body');
 const projResourcesBodyEl = document.getElementById('proj-resources-body');
 
-// Consola colapsable y Monitor Serie
+// Instrumento Terminal Serie + Serial Plotter
 const consoleCardEl = document.getElementById('console-card');
 const btnToggleConsoleEl = document.getElementById('btn-toggle-console');
 const consoleStatusPillEl = document.getElementById('console-status-pill');
+const ledSerialLinkEl = document.getElementById('led-serial-link');
+const ledSerialTxEl = document.getElementById('led-serial-tx');
+const ledSerialRxEl = document.getElementById('led-serial-rx');
+const serialTabBtns = document.querySelectorAll('[data-serial-tab]');
 const consoleEl = document.getElementById('serial-console');
+const plotterWrapEl = document.getElementById('serial-plotter-wrap');
+const plotterCanvasEl = document.getElementById('serial-plotter-canvas');
+const plotterLegendEl = document.getElementById('serial-plotter-legend');
+const btnPausePlotEl = document.getElementById('btn-pause-plot');
 const btnClearLogEl = document.getElementById('btn-clear-log');
 const serialBaudEl = document.getElementById('serial-baud');
-const serialSendRowEl = document.getElementById('serial-send-row');
+const serialEolEl = document.getElementById('serial-eol');
 const serialInputEl = document.getElementById('serial-input');
 const btnSerialSendEl = document.getElementById('btn-serial-send');
+const btnSerialTimestampEl = document.getElementById('btn-serial-timestamp');
+const btnSerialAutoscrollEl = document.getElementById('btn-serial-autoscroll');
+const btnSerialHexEl = document.getElementById('btn-serial-hex');
+const btnSerialDemoEl = document.getElementById('btn-serial-demo');
+const btnSerialCsvEl = document.getElementById('btn-serial-csv');
 
-// Lightbox de esquemas con zoom y arrastre
+// Lightbox de esquemas
 const lightboxEl = document.getElementById('schematic-lightbox');
 const lightboxTitleEl = document.getElementById('lightbox-title');
 const lightboxStageEl = document.getElementById('lightbox-stage');
@@ -101,7 +134,7 @@ const lbZoomLabelEl = document.getElementById('lb-zoom-label');
 const lbToggleBgEl = document.getElementById('lb-toggle-bg');
 const lbCloseEl = document.getElementById('lb-close');
 
-// Modal de generación de reporte .docx con Gemini 4 Hydrogen
+// Modal .docx
 const btnOpenReportModalEl = document.getElementById('btn-open-report-modal');
 const reportModalEl = document.getElementById('report-modal');
 const btnCloseReportModalEl = document.getElementById('btn-close-report-modal');
@@ -122,7 +155,7 @@ const repStatusBoxEl = document.getElementById('rep-status-box');
 const btnSubmitReportEl = document.getElementById('btn-submit-report');
 
 // ============================================================================
-// ESTADO DE LA APLICACIÓN Y DETECCIÓN WEB SERIAL
+// ESTADO DE LA ESTACIÓN E INSTANCIAS DE INSTRUMENTOS
 // ============================================================================
 
 const supportsWebSerial =
@@ -141,38 +174,37 @@ let sidebarQuery = '';
 let showDraftProjects = false;
 
 let activeProject = null;
-let currentCode = '';
+let activeDocTab = 'esquema';
+let hasValidGraphicSchematic = false;
 let currentSchematicSrc = '';
 let resolvedHexUrl = null;
 let selectSeq = 0;
 let suppressHashListener = false;
 
+let megaMonitorPort = null;
+let megaMonitorReader = null;
+let megaMonitorWriter = null;
+
 const ICON_SVG = {
   download:
-    '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>',
-  play:
-    '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>',
+    '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>',
   save:
     '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>',
-  stop:
-    '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect width="16" height="16" x="4" y="4" rx="2"/></svg>',
-  bolt:
-    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
   folder:
-    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>',
+    '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>',
   terminal:
-    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>'
+    '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>'
 };
 
-const BG_MODES = ['soft', 'dim', 'dark'];
+const BG_MODES = ['dim', 'soft', 'dark'];
 const BG_LABELS = {
-  soft: 'Fondo: Suave',
   dim: 'Fondo: Atenuado',
+  soft: 'Fondo: Claro',
   dark: 'Fondo: Oscuro'
 };
 let currentBgModeIndex = 0;
 
-// Estado del Lightbox
+// Estado Lightbox
 let lbScale = 1;
 let lbPanX = 0;
 let lbPanY = 0;
@@ -180,29 +212,69 @@ let lbDragging = false;
 let lbStartX = 0;
 let lbStartY = 0;
 
-// Controlador Pico W (Raw REPL) y Monitor Serie Mega
-const log = (msg) => {
-  consoleEl.textContent += msg;
-  consoleEl.scrollTop = consoleEl.scrollHeight;
-};
-const pico = new PicoWController((msg) => {
-  expandConsole();
-  log(msg);
+// 1. Inicializar Editor de Código en Vivo (CodeMirror 6 + capa síncrona instantánea)
+const codeEditor = createLiveCodeEditor(codeEl, {
+  onChange({ modified }) {
+    codeModifiedPillEl.classList.toggle('hidden', !modified);
+    btnResetCodeEl.classList.toggle('hidden', !modified);
+  }
 });
 
-let megaMonitorPort = null;
-let megaMonitorReader = null;
-let megaMonitorWriter = null;
+// 2. Inicializar Instrumento Serie UART + Serial Plotter
+const serialInstrument = createSerialInstrument(
+  {
+    cardEl: consoleCardEl,
+    consolePreEl: consoleEl,
+    plotterWrapEl,
+    plotterCanvasEl,
+    plotterLegendEl,
+    tabButtons: serialTabBtns,
+    ledLinkEl: ledSerialLinkEl,
+    ledTxEl: ledSerialTxEl,
+    ledRxEl: ledSerialRxEl,
+    statusLabelEl: consoleStatusPillEl,
+    baudSelectEl: serialBaudEl,
+    eolSelectEl: serialEolEl,
+    txInputEl: serialInputEl,
+    txSendBtnEl: btnSerialSendEl,
+    btnTimestampEl: btnSerialTimestampEl,
+    btnAutoscrollEl: btnSerialAutoscrollEl,
+    btnHexFilterEl: btnSerialHexEl,
+    btnExportCsvEl: btnSerialCsvEl,
+    btnClearEl: btnClearLogEl,
+    btnDemoSignalEl: btnSerialDemoEl,
+    btnPausePlotEl
+  },
+  {
+    onRequestExpand: () => expandConsole(),
+    onTransmit: async (payloadWithEol) => {
+      if (megaMonitorWriter) {
+        await megaMonitorWriter.write(new TextEncoder().encode(payloadWithEol));
+      } else if (pico?.writer) {
+        await pico.writer.write(new TextEncoder().encode(payloadWithEol));
+      } else {
+        serialInstrument.logSystem(
+          '[Aviso UART] Ningún puerto físico abierto. Abre la Terminal Serie USB para transmitir al hardware.'
+        );
+      }
+    }
+  }
+);
 
-// ============================================================================
-// UTILIDADES DE RED, IMÁGENES SIN PARPADEO Y CONSOLA COLAPSABLE
-// ============================================================================
+const log = (msg) => {
+  serialInstrument.appendRxChunk(msg);
+};
+
+const pico = new PicoWController((msg) => {
+  expandConsole();
+  serialInstrument.appendRxChunk(msg);
+});
 
 function setConsoleCollapsed(collapsed) {
   consoleCardEl.classList.toggle('is-collapsed', collapsed);
   btnToggleConsoleEl.setAttribute('aria-expanded', String(!collapsed));
-  if (!megaMonitorPort) {
-    consoleStatusPillEl.textContent = collapsed ? 'Inactivo' : 'Abierto';
+  if (!collapsed) {
+    serialInstrument.refreshPlot();
   }
 }
 
@@ -210,18 +282,26 @@ function expandConsole() {
   setConsoleCollapsed(false);
 }
 
+// ============================================================================
+// UTILIDADES DE RED E IMÁGENES SIN ICONO ROTO
+// ============================================================================
+
 async function findExistingUrl(primaryUrl, fallbacks = []) {
   const candidates = [primaryUrl, ...fallbacks].filter(Boolean);
   for (const url of candidates) {
     try {
-      const res = await fetch(url, { method: 'HEAD', cache: 'no-cache' });
-      if (res.ok) return url;
+      const res = await fetch(url, { method: 'HEAD' });
+      if (res.ok) {
+        const ct = res.headers.get('content-type') || '';
+        if (ct.includes('text/html')) continue;
+        return url;
+      }
       if (res.status === 405) {
-        const resGet = await fetch(url, { cache: 'no-cache' });
+        const resGet = await fetch(url);
         if (resGet.ok) return url;
       }
     } catch {
-      // Continuar con el siguiente candidato
+      // Continuar
     }
   }
   return null;
@@ -231,21 +311,19 @@ async function fetchFirstText(primaryUrl, fallbacks = []) {
   const candidates = [primaryUrl, ...fallbacks].filter(Boolean);
   for (const url of candidates) {
     try {
-      const res = await fetch(url, { cache: 'no-cache' });
+      const res = await fetch(url);
       if (res.ok) {
         const contentType = res.headers.get('content-type') || '';
-        // Evitar confundir una página 404 HTML devuelta por algún servidor con código fuente
         if (contentType.includes('text/html') && !url.endsWith('.html')) continue;
         return { url, text: await res.text() };
       }
     } catch {
-      // Probar siguiente ruta
+      // Siguiente candidato
     }
   }
   return null;
 }
 
-// Precarga en memoria para evitar que aparezca jamás un icono de imagen rota en el DOM
 function preloadFirstValidImage(candidates) {
   return new Promise((resolve) => {
     const list = candidates.filter(Boolean);
@@ -275,7 +353,7 @@ function visibleCatalogProjects() {
 }
 
 // ============================================================================
-// ENRUTAMIENTO HASH (DEEP LINKING PARA GITHUB PAGES SIN 404)
+// ENRUTAMIENTO HASH (DEEP LINKING)
 // ============================================================================
 
 function getProjectHash(proj) {
@@ -317,7 +395,6 @@ function findProjectByRouteToken(platformOrAny, token) {
 }
 
 function applyRouteFromLocation() {
-  // 1. Soportar también query ?proyecto=arduino-p3 si alguien comparte con query string
   const params = new URLSearchParams(window.location.search);
   const queryProj = params.get('proyecto');
   const rawHash = window.location.hash.replace(/^#\/?/, '').trim();
@@ -339,7 +416,6 @@ function applyRouteFromLocation() {
 
   const parts = rawHash.split('/').filter(Boolean);
 
-  // Rutas tipo #/plataforma/arduino o #/arduino
   if (parts.length === 1 && PLATFORMS[parts[0]]) {
     selectPlatform3D(parts[0], false);
     return;
@@ -349,7 +425,6 @@ function applyRouteFromLocation() {
     return;
   }
 
-  // Rutas directas a proyecto: #/arduino/practica-3 o #/raspberry/parpadeo-telemetria
   if (parts.length >= 2) {
     const matched = findProjectByRouteToken(parts[0], parts[1]);
     if (matched) {
@@ -370,8 +445,29 @@ function applyRouteFromLocation() {
 }
 
 // ============================================================================
-// TRANSICIONES ENTRE ESCENA 3D, MENÚ DESPLEGABLE Y LABORATORIO
+// CONTROL DE VISTA 3D CAD, PINOUT CENITAL Y RESALTADO DE PINES POR PRÁCTICA
 // ============================================================================
+
+function syncCadCameraButtons(topDown) {
+  btnCam3dEl?.classList.toggle('active', !topDown);
+  btnCamTopdownEl?.classList.toggle('active', topDown);
+}
+
+function previewPracticePinsOn3D(platformId, proj, isExplicitHover = false) {
+  const pins = proj?.pins3d || [];
+  sceneController?.highlightPins(platformId, pins, isExplicitHover);
+
+  if (hudPinTextEl) {
+    if (sceneController?.isTopDownMode?.() && !isExplicitHover) {
+      hudPinTextEl.textContent = 'HOJA DE DATOS CENITAL: pasa el cursor sobre una práctica para aislar sus pines';
+    } else if (pins.length > 0) {
+      const readablePins = (proj.pinout || []).map((r) => r.pin).join(' • ') || pins.join(', ');
+      hudPinTextEl.textContent = `P${proj.num || ''} PINOUT ACTIVO: ${readablePins}`;
+    } else {
+      hudPinTextEl.textContent = 'Pasa el cursor sobre una práctica para resaltar pines en 3D';
+    }
+  }
+}
 
 function updatePlatformCounts() {
   const pub = visibleCatalogProjects();
@@ -384,8 +480,8 @@ function updatePlatformCounts() {
   if (draftCount > 0) {
     btnToggleDraftsEl.classList.remove('hidden');
     btnToggleDraftsEl.textContent = showDraftProjects
-      ? `Ocultar borradores en preparación (${draftCount})`
-      : `Mostrar en preparación (${draftCount})`;
+      ? `Ocultar prácticas reservadas (${draftCount})`
+      : `Mostrar prácticas reservadas (${draftCount})`;
   } else {
     btnToggleDraftsEl.classList.add('hidden');
   }
@@ -404,6 +500,7 @@ function showOverview3D(updateHash = true) {
     pushUrlHash('#/');
   }
 
+  syncCadCameraButtons(false);
   sceneController?.setPaused(false);
   sceneController?.setOverview();
 }
@@ -428,6 +525,7 @@ function selectPlatform3D(platformId, updateHash = true) {
   menuSearch.value = '';
   sceneController?.setPaused(false);
   sceneController?.selectPlatform(platformId);
+  syncCadCameraButtons(Boolean(sceneController?.isTopDownMode?.()));
 
   renderPlatformMenu(platformId, '');
 }
@@ -438,12 +536,11 @@ function renderPlatformMenu(platformId, query = '') {
 
   const allForPlatform = visibleCatalogProjects().filter((p) => p.platform === platformId);
   const filtered = q
-    ? allForPlatform.filter(
-        (p) =>
-          p.titulo.toLowerCase().includes(q) ||
-          p.descripcion.toLowerCase().includes(q) ||
-          p.tags.some((t) => t.toLowerCase().includes(q))
-      )
+    ? allForPlatform.filter((p) => {
+        const pinText = (p.pinout || []).map((r) => `${r.pin} ${r.senal}`).join(' ');
+        const hay = `${p.titulo} ${p.descripcion} ${p.tags.join(' ')} ${pinText}`.toLowerCase();
+        return hay.includes(q);
+      })
     : allForPlatform;
 
   switchPills.forEach((pill) => {
@@ -454,9 +551,7 @@ function renderPlatformMenu(platformId, query = '') {
   menuBadge.textContent = platform.badgeLabel;
   menuTitle.textContent = platform.menuTitle;
   menuDesc.textContent = platform.description;
-  menuCounter.textContent = `${filtered.length} de ${allForPlatform.length}`;
-
-  menuSearch.parentElement.classList.toggle('hidden', allForPlatform.length <= 3);
+  menuCounter.textContent = `${filtered.length} / ${allForPlatform.length}`;
 
   menuSpecs.innerHTML = '';
   (platform.specs || []).forEach((spec) => {
@@ -470,33 +565,57 @@ function renderPlatformMenu(platformId, query = '') {
   if (filtered.length === 0) {
     menuProjectList.innerHTML = `
       <div class="spec-chip" style="padding: 0.9rem; text-align: center;">
-        No se encontraron prácticas para "${query}".
+        Sin coincidencias para "${query}".
       </div>
     `;
+    previewPracticePinsOn3D(platformId, null);
     return;
   }
+
+  // Resaltar por defecto los pines de la práctica activa (o la primera de la lista)
+  const defaultPinProj =
+    filtered.find((p) => p.id === activeProject?.id) || filtered[0];
+  previewPracticePinsOn3D(platformId, defaultPinProj);
 
   filtered.forEach((proj, idx) => {
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'menu-proj-card';
-    card.style.setProperty('--stagger', `${Math.min(idx * 32, 280)}ms`);
+    card.style.setProperty('--stagger', `${Math.min(idx * 26, 220)}ms`);
 
     const numStr = String(proj.num || idx + 1).padStart(2, '0');
     const tagsHtml = proj.tags
+      .slice(0, 3)
       .map((tag) => `<span class="menu-proj-tag">${tag}</span>`)
+      .join('');
+
+    const pinSummaryChips = (proj.pinout || [])
+      .slice(0, 3)
+      .map((r) => `<span class="menu-pin-chip">${r.pin.split('(')[0].trim()}</span>`)
       .join('');
 
     card.innerHTML = `
       <div class="menu-proj-meta">
-        <span class="menu-proj-index">#${numStr}</span>
+        <span class="menu-proj-index">P-${numStr}</span>
         <div class="menu-proj-tags">${tagsHtml}</div>
       </div>
       <h3>${proj.titulo}</h3>
       <p>${proj.descripcion}</p>
-      <span class="menu-proj-open">Abrir práctica en el laboratorio →</span>
+      <div class="menu-proj-foot">
+        <div class="menu-pin-pills">${pinSummaryChips}</div>
+        <span class="menu-proj-open">Abrir estación →</span>
+      </div>
     `;
 
+    card.addEventListener('mouseenter', () => {
+      previewPracticePinsOn3D(platformId, proj, true);
+    });
+    card.addEventListener('focus', () => {
+      previewPracticePinsOn3D(platformId, proj, true);
+    });
+    card.addEventListener('mouseleave', () => {
+      previewPracticePinsOn3D(platformId, defaultPinProj, false);
+    });
     card.addEventListener('click', () => {
       openProjectInLab(proj.id, platformId, true);
     });
@@ -523,7 +642,7 @@ function openProjectInLab(projectId, filterPlatform = 'all', updateHash = true) 
     if (body.dataset.view === 'lab') {
       sceneController?.setPaused(true);
     }
-  }, 600);
+  }, 500);
 
   syncSidebarFilterButtons();
   renderTagFilterChips();
@@ -532,7 +651,7 @@ function openProjectInLab(projectId, filterPlatform = 'all', updateHash = true) 
 }
 
 // ============================================================================
-// BARRA LATERAL CON BUSCADOR, ETIQUETAS Y ACORDEONES POR MATERIA/SEMESTRE
+// BARRA LATERAL CON RESPIRACIÓN TIPOGRÁFICA Y METADATOS EN MONOESPACIADO
 // ============================================================================
 
 function syncSidebarFilterButtons() {
@@ -554,7 +673,6 @@ function renderTagFilterChips() {
     });
   });
 
-  // Ordenar etiquetas más frecuentes para acceso rápido
   const topTags = [...tagCounts.entries()]
     .sort((a, b) => b[1] - a[1])
     .slice(0, 8)
@@ -586,13 +704,13 @@ function renderSidebarGroups() {
     if (activeFilter !== 'all' && p.platform !== activeFilter) return false;
     if (activeTagFilter && !p.tags.includes(activeTagFilter)) return false;
     if (q) {
-      const hay = `${p.titulo} ${p.descripcion} ${p.materia} ${p.semestre} ${p.tags.join(' ')}`.toLowerCase();
+      const pinsStr = (p.pinout || []).map((r) => `${r.pin} ${r.senal} ${r.componente}`).join(' ');
+      const hay = `${p.titulo} ${p.descripcion} ${p.materia} ${p.semestre} ${p.tags.join(' ')} ${pinsStr}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
   });
 
-  // Agrupar por Semestre + Materia en acordeones colapsables
   const groupsMap = new Map();
   filtered.forEach((p) => {
     const groupKey = `${p.materia} • ${p.semestre}`;
@@ -638,8 +756,15 @@ function renderSidebarGroups() {
       btn.dataset.id = p.id;
       btn.className = p.id === activeProject?.id ? 'active' : '';
 
-      const boardShort = p.placa === 'mega' ? 'Arduino Mega' : 'Pico W';
-      const draftTag = p.draft ? '<span class="draft-pill" style="font-size:0.65rem;padding:0.08rem 0.4rem;">Borrador</span>' : '';
+      const mcuShort = p.placa === 'mega' ? 'MEGA 2560' : 'PICO W';
+      const firstPins = (p.pinout || [])
+        .slice(0, 2)
+        .map((r) => r.pin.split('(')[0].trim())
+        .join(', ');
+      const metaRight = firstPins || p.tags.slice(0, 2).join(', ');
+      const draftTag = p.draft
+        ? '<span class="draft-pill" style="font-size:0.62rem;padding:0.06rem 0.36rem;">Reservada</span>'
+        : '';
 
       btn.innerHTML = `
         <div class="proj-item-top">
@@ -648,9 +773,9 @@ function renderSidebarGroups() {
         </div>
         <span class="proj-item-sub">
           <span class="dot-mini ${p.placa}"></span>
-          <span>${boardShort}</span>
+          <span>${mcuShort}</span>
           <span>•</span>
-          <span>${p.tags.slice(0, 2).join(', ')}</span>
+          <span>${metaRight}</span>
         </span>
       `;
       btn.addEventListener('click', () => selectProject(p, true));
@@ -664,10 +789,16 @@ function renderSidebarGroups() {
 }
 
 // ============================================================================
-// DETALLE DE PROYECTO, PESTAÑAS DE DOCUMENTACIÓN Y ACCIONES USB
+// SELECCIÓN DE PRÁCTICA SIN PARPADEO (CACHÉ RAM + TABLA PINOUT/BOM POR DEFECTO)
 // ============================================================================
 
+function updateSchematicToolbarVisibility() {
+  const showTools = activeDocTab === 'esquema' && hasValidGraphicSchematic;
+  schematicToolbarEl.classList.toggle('hidden', !showTools);
+}
+
 function switchDocTab(tabName) {
+  activeDocTab = tabName;
   docTabButtons.forEach((btn) => {
     const active = btn.dataset.docTab === tabName;
     btn.classList.toggle('active', active);
@@ -675,15 +806,17 @@ function switchDocTab(tabName) {
   });
 
   tabPanelEsquema.classList.toggle('hidden', tabName !== 'esquema');
+  tabPanelPinout.classList.toggle('hidden', tabName !== 'pinout');
   tabPanelNotas.classList.toggle('hidden', tabName !== 'notas');
   tabPanelRecursos.classList.toggle('hidden', tabName !== 'recursos');
-  schematicToolbarEl.classList.toggle('hidden', tabName !== 'esquema');
+  updateSchematicToolbarVisibility();
 }
 
 async function selectProject(proj, updateHash = false) {
   const seq = ++selectSeq;
   activeProject = proj;
   currentPlatform = proj.platform;
+  body.dataset.platform = proj.platform;
   resolvedHexUrl = null;
 
   if (updateHash && body.dataset.view === 'lab') {
@@ -698,10 +831,13 @@ async function selectProject(proj, updateHash = false) {
   boardEl.textContent = proj.etiqueta;
   boardEl.className = `badge ${proj.placa}`;
   courseMetaEl.textContent = `${proj.materia} • ${proj.semestre}`;
+  if (baudMetaEl) {
+    baudMetaEl.textContent = `${proj.baudRate || 9600} BD`;
+  }
   draftBadgeEl.classList.toggle('hidden', !proj.draft);
   descEl.textContent = proj.descripcion;
 
-  const fileBase = (proj.codigoUrl || '').split('/').pop() || 'main';
+  const fileBase = (proj.codigoUrl || '').split('/').pop() || 'main.c';
   if (codeFilenameLabelEl) {
     codeFilenameLabelEl.textContent = fileBase;
   }
@@ -713,147 +849,157 @@ async function selectProject(proj, updateHash = false) {
     serialBaudEl.value = String(proj.baudRate);
   }
 
-  // 1. Esquema precargado sin icono de imagen rota jamás
-  const placeholderSvg = createMissingSchematicSvg(proj.titulo, proj.esquemaUrl, proj.placa);
-  schematicEl.onerror = () => {
-    schematicEl.onerror = null;
-    currentSchematicSrc = placeholderSvg;
-    schematicEl.src = placeholderSvg;
-  };
+  // 1. Renderizar de inmediato la Tabla de Pinout + BOM (valor técnico instantáneo sin rutas crudas)
+  const pinoutBomMarkup = renderPinoutAndBomHtml(proj, { showSchematicNote: true });
+  schematicFallbackSheetEl.innerHTML = pinoutBomMarkup;
+  projPinoutBodyEl.innerHTML = renderPinoutAndBomHtml(proj, { showSchematicNote: false });
 
-  // Mostrar marcador limpio mientras se verifica la imagen real
-  schematicSurfaceEl.dataset.isPlaceholder = 'true';
-  currentSchematicSrc = placeholderSvg;
-  schematicEl.src = placeholderSvg;
-  schematicEl.alt = `Esquema de ${proj.titulo}`;
+  // Mientras se comprueba si existe diagrama gráfico (.svg / .png), mostrar Pinout + BOM limpio
+  hasValidGraphicSchematic = false;
+  currentSchematicSrc = '';
+  schematicSurfaceEl.classList.add('hidden');
+  schematicFallbackSheetEl.classList.remove('hidden');
+  tabBtnEsquemaEl.textContent = 'Interconexión / BOM';
+  tabBtnPinoutEl.classList.add('hidden');
+  if (activeDocTab === 'pinout') {
+    switchDocTab('esquema');
+  } else {
+    updateSchematicToolbarVisibility();
+  }
 
   preloadFirstValidImage([proj.esquemaUrl, ...(proj.esquemaFallbacks || [])]).then((validImgUrl) => {
     if (seq !== selectSeq) return;
     if (validImgUrl) {
+      hasValidGraphicSchematic = true;
       currentSchematicSrc = validImgUrl;
       schematicEl.src = validImgUrl;
-      // Si es imagen real subida, usar el fondo elegido; si es SVG pendiente oscuro, se ve nítido igual
-      schematicSurfaceEl.dataset.isPlaceholder = 'false';
+      schematicEl.alt = `Diagrama esquemático — ${proj.titulo}`;
+      schematicSurfaceEl.classList.remove('hidden');
+      schematicFallbackSheetEl.classList.add('hidden');
+      tabBtnEsquemaEl.textContent = 'Esquema';
+      tabBtnPinoutEl.classList.remove('hidden');
     } else {
-      schematicSurfaceEl.dataset.isPlaceholder = 'true';
+      hasValidGraphicSchematic = false;
+      currentSchematicSrc = '';
+      schematicSurfaceEl.classList.add('hidden');
+      schematicFallbackSheetEl.classList.remove('hidden');
+      tabBtnEsquemaEl.textContent = 'Interconexión / BOM';
+      tabBtnPinoutEl.classList.add('hidden');
     }
+    updateSchematicToolbarVisibility();
   });
 
-  // 2. Cargar código fuente y aplicar resaltado Tokyo Night + numeración de líneas
+  // 2. Código fuente desde caché en memoria (cero parpadeo al alternar entre prácticas)
   const lang = proj.placa === 'pico' ? 'python' : 'cpp';
-  codeEl.innerHTML = renderCodeWithLineNumbers(
-    proj.placa === 'pico' ? '# Cargando código fuente...' : '// Cargando código fuente...',
-    lang
-  );
+  const cachedCode = getCachedCodeSync(proj.id);
 
-  const codeResult = await fetchFirstText(proj.codigoUrl, proj.codigoFallbacks);
-  if (seq !== selectSeq) return;
-
-  if (codeResult) {
-    currentCode = codeResult.text;
+  if (cachedCode) {
+    codeEditor.setCode(cachedCode.text, lang, true);
+    renderHardwareActions(proj, true);
   } else {
-    const c = proj.placa === 'pico' ? '#' : '//';
-    currentCode =
-      `${c} Archivo fuente pendiente de subir.\n` +
-      `${c} Ruta esperada: ${proj.codigoUrl}\n`;
-  }
-  codeEl.innerHTML = renderCodeWithLineNumbers(currentCode, lang);
+    const codeResult = await fetchAndCacheProjectCode(proj);
+    if (seq !== selectSeq) return;
 
-  // 3. Verificar binario .hex si aplica
+    if (codeResult) {
+      codeEditor.setCode(codeResult.text, lang, true);
+    } else {
+      const c = proj.placa === 'pico' ? '#' : '//';
+      codeEditor.setCode(`${c} Código fuente en preparación para esta práctica.\n`, lang, true);
+    }
+    renderHardwareActions(proj, Boolean(codeResult));
+  }
+
+  // 3. Verificar binario .hex si es Arduino Mega
+  const validCodeEntry = getCachedCodeSync(proj.id);
   if (proj.hexUrl) {
     resolvedHexUrl = await findExistingUrl(proj.hexUrl, proj.hexFallbacks);
     if (seq !== selectSeq) return;
   }
 
-  // 4. Cargar Notas / README.md (si existe README.md en la carpeta lo prioriza, si no usa notasMarkdown del JSON)
+  // 4. Cargar Notas / Especificaciones Markdown
   const readmeRes = proj.readmeUrl ? await fetchFirstText(proj.readmeUrl, []) : null;
   if (seq !== selectSeq) return;
   const markdownSource = readmeRes ? readmeRes.text : proj.notasMarkdown || '';
   projNotesBodyEl.innerHTML = renderSimpleMarkdown(markdownSource);
 
-  // 5. Renderizar enlaces de descarga superiores + pestaña de Recursos
-  renderDownloadsAndResources(proj, codeResult?.url || null, resolvedHexUrl);
+  // 5. Renderizar descargas superiores y pestaña Archivos
+  renderDownloadsAndResources(proj, validCodeEntry?.url || null, resolvedHexUrl);
+}
 
-  // 6. Renderizar botonera de hardware con semántica de color y protección Web Serial
-  renderHardwareActions(proj, Boolean(codeResult));
+function downloadLiveEditorBuffer(proj) {
+  const filename = (proj.codigoUrl || '').split('/').pop() || (proj.placa === 'pico' ? 'main.py' : 'sketch.ino');
+  const blob = new Blob([codeEditor.getCode()], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2500);
 }
 
 function renderDownloadsAndResources(proj, validCodeUrl, validHexUrl) {
   downloadsEl.innerHTML = '';
   const resourceItems = [];
+  const fileBase = (proj.codigoUrl || '').split('/').pop() || 'fuente';
 
   if (validCodeUrl) {
-    const aCode = document.createElement('a');
-    aCode.className = 'dl-link';
-    aCode.href = validCodeUrl;
-    aCode.setAttribute('download', '');
-    aCode.innerHTML = `${ICON_SVG.download}<span>Código</span>`;
-    downloadsEl.appendChild(aCode);
+    const btnDlCode = document.createElement('button');
+    btnDlCode.type = 'button';
+    btnDlCode.className = 'dl-link';
+    btnDlCode.title = 'Descargar el código actual del editor (incluye tus modificaciones en vivo)';
+    btnDlCode.innerHTML = `${ICON_SVG.download}<span>${fileBase}</span>`;
+    btnDlCode.addEventListener('click', () => downloadLiveEditorBuffer(proj));
+    downloadsEl.appendChild(btnDlCode);
 
     resourceItems.push({
-      titulo: 'Código fuente de la práctica',
-      subtitulo: validCodeUrl,
+      titulo: `Código fuente (${fileBase})`,
+      subtitulo: proj.placa === 'pico' ? 'Script MicroPython • RP2040' : 'Fuente C++ / AVR • ATmega2560',
       url: validCodeUrl,
-      accion: 'Descargar',
+      accion: 'Descargar original',
       download: true
     });
-  } else {
-    const spanMissing = document.createElement('span');
-    spanMissing.className = 'dl-link is-missing';
-    spanMissing.title = `Ruta esperada: ${proj.codigoUrl}`;
-    spanMissing.textContent = 'Código pendiente';
-    downloadsEl.appendChild(spanMissing);
   }
 
-  if (proj.placa === 'mega') {
-    if (validHexUrl) {
-      const aHex = document.createElement('a');
-      aHex.className = 'dl-link';
-      aHex.href = validHexUrl;
-      aHex.setAttribute('download', '');
-      aHex.innerHTML = `${ICON_SVG.download}<span>.hex</span>`;
-      downloadsEl.appendChild(aHex);
+  if (proj.placa === 'mega' && validHexUrl) {
+    const aHex = document.createElement('a');
+    aHex.className = 'dl-link';
+    aHex.href = validHexUrl;
+    aHex.setAttribute('download', '');
+    aHex.innerHTML = `${ICON_SVG.download}<span>.hex</span>`;
+    downloadsEl.appendChild(aHex);
 
-      resourceItems.push({
-        titulo: 'Binario compilado ATmega2560 (.hex)',
-        subtitulo: validHexUrl,
-        url: validHexUrl,
-        accion: 'Descargar .hex',
-        download: true
-      });
-    } else {
-      const spanMissingHex = document.createElement('span');
-      spanMissingHex.className = 'dl-link is-missing';
-      spanMissingHex.title = `Ruta esperada: ${proj.hexUrl}`;
-      spanMissingHex.textContent = 'Falta .hex';
-      downloadsEl.appendChild(spanMissingHex);
-    }
+    resourceItems.push({
+      titulo: 'Imagen binaria Intel HEX (.hex)',
+      subtitulo: 'ATmega2560 • 16 MHz • STK500v2',
+      url: validHexUrl,
+      accion: 'Descargar .hex',
+      download: true
+    });
   }
 
-  // Recursos extra definidos en projects.json (PDF, ZIP, Wokwi, Tinkercad, etc.)
   (proj.recursos || []).forEach((rec) => {
     if (!rec.url) return;
     resourceItems.push({
-      titulo: rec.titulo || 'Recurso adicional',
-      subtitulo: rec.tipo || rec.url,
+      titulo: rec.titulo || 'Archivo técnico adicional',
+      subtitulo: rec.tipo || 'Entregable de ingeniería',
       url: rec.url,
-      accion: rec.externo || /^https?:\/\//i.test(rec.url) ? 'Abrir enlace ↗' : 'Descargar',
+      accion: rec.externo || /^https?:\/\//i.test(rec.url) ? 'Abrir ↗' : 'Descargar',
       download: !rec.externo && !/^https?:\/\//i.test(rec.url)
     });
   });
 
   if (resourceItems.length === 0) {
     projResourcesBodyEl.innerHTML = `
-      <p class="muted-note">No hay entregables descargables disponibles aún para esta práctica.</p>
+      <p class="muted-note">No hay archivos binarios adicionales registrados para esta práctica.</p>
     `;
     return;
   }
 
   const listHtml = resourceItems
     .map((item) => {
-      const attrs = item.download
-        ? 'download'
-        : 'target="_blank" rel="noopener noreferrer"';
+      const attrs = item.download ? 'download' : 'target="_blank" rel="noopener noreferrer"';
       return `
         <div class="resource-item">
           <div class="resource-info">
@@ -866,98 +1012,118 @@ function renderDownloadsAndResources(proj, validCodeUrl, validHexUrl) {
     })
     .join('');
 
-  projResourcesBodyEl.innerHTML = `
-    <div class="resource-list">${listHtml}</div>
-    <p class="muted-note">
-      Puedes enlazar reportes PDF, archivos .zip o simulaciones de Wokwi / Tinkercad agregándolos al arreglo <code>"recursos"</code> en <code>./projects.json</code>.
-    </p>
-  `;
+  projResourcesBodyEl.innerHTML = `<div class="resource-list">${listHtml}</div>`;
 }
+
+// ============================================================================
+// BOTONERA DE HARDWARE CON LEDS DISCRETOS (SIN PÍLDORAS CHILLONAS)
+// ============================================================================
 
 function renderHardwareActions(proj, hasUploadedCode) {
   actionsEl.innerHTML = '';
   webserialNoticeEl.classList.toggle('hidden', supportsWebSerial);
 
   if (proj.placa === 'pico') {
-    serialSendRowEl.classList.add('hidden');
-
     const btnRun = document.createElement('button');
     btnRun.type = 'button';
-    btnRun.className = 'btn-positive';
+    btnRun.className = 'btn-hw-primary';
     btnRun.disabled = !supportsWebSerial;
-    btnRun.innerHTML = `${ICON_SVG.play}<span>Ejecutar en RAM</span>`;
+    btnRun.innerHTML = `<span class="status-led led-run"></span><span>Ejecutar en RAM (REPL)</span>`;
     btnRun.onclick = () => {
       expandConsole();
-      if (!hasUploadedCode) {
-        log(`\n[Aviso] Primero sube el archivo ${proj.codigoUrl} al repositorio.\n`);
+      serialInstrument.stopDemo();
+      if (!hasUploadedCode && !codeEditor.isModified()) {
+        serialInstrument.logSystem('[Aviso] Código fuente vacío.');
         return;
       }
-      pico.runInRealTime(currentCode).catch((e) => log(`\n[Error] ${e.message}\n`));
+      serialInstrument.setConnectionState('connected', 'RAW REPL • 115200 BD');
+      serialInstrument.pulseTx();
+      pico.runInRealTime(codeEditor.getCode()).catch((e) => {
+        serialInstrument.setConnectionState('error');
+        serialInstrument.logSystem(`[Error REPL] ${e.message}`);
+      });
     };
 
     const btnSave = document.createElement('button');
     btnSave.type = 'button';
     btnSave.disabled = !supportsWebSerial;
-    btnSave.innerHTML = `${ICON_SVG.save}<span>Grabar main.py</span>`;
+    btnSave.innerHTML = `${ICON_SVG.save}<span>Subir main.py</span>`;
     btnSave.onclick = () => {
       expandConsole();
-      if (!hasUploadedCode) {
-        log(`\n[Aviso] Primero sube el archivo ${proj.codigoUrl} al repositorio.\n`);
-        return;
-      }
-      pico.saveAsMain(currentCode).catch((e) => log(`\n[Error] ${e.message}\n`));
+      serialInstrument.stopDemo();
+      serialInstrument.setConnectionState('connected', 'FLASH FS • 115200 BD');
+      serialInstrument.pulseTx();
+      pico.saveAsMain(codeEditor.getCode()).catch((e) => {
+        serialInstrument.setConnectionState('error');
+        serialInstrument.logSystem(`[Error Flash] ${e.message}`);
+      });
     };
 
     const btnStop = document.createElement('button');
     btnStop.type = 'button';
-    btnStop.className = 'btn-danger';
+    btnStop.className = 'btn-hw-stop';
     btnStop.disabled = !supportsWebSerial;
-    btnStop.innerHTML = `${ICON_SVG.stop}<span>Detener</span>`;
-    btnStop.onclick = () => pico.stop();
+    btnStop.innerHTML = `<span class="status-led led-stop"></span><span>Detener</span>`;
+    btnStop.onclick = () => {
+      serialInstrument.pulseTx();
+      pico.stop();
+    };
 
     const btnDisc = document.createElement('button');
     btnDisc.type = 'button';
-    btnDisc.className = 'btn-danger-outline';
+    btnDisc.className = 'btn-hw-stop';
     btnDisc.disabled = !supportsWebSerial;
-    btnDisc.textContent = 'Desconectar';
-    btnDisc.onclick = () => pico.disconnect();
+    btnDisc.textContent = 'Desconectar USB';
+    btnDisc.onclick = async () => {
+      await pico.disconnect();
+      serialInstrument.setConnectionState('idle');
+    };
 
     actionsEl.append(btnRun, btnSave, btnStop, btnDisc);
   } else {
     const btnFlash = document.createElement('button');
     btnFlash.type = 'button';
-    btnFlash.className = 'btn-positive';
+    btnFlash.className = 'btn-hw-primary';
     btnFlash.disabled = !supportsWebSerial;
-    btnFlash.innerHTML = `${ICON_SVG.bolt}<span>Transferir .hex a Mega 2560</span>`;
+    btnFlash.innerHTML = `<span class="status-led led-run"></span><span>Cargar .hex (STK500v2)</span>`;
     btnFlash.onclick = async () => {
       expandConsole();
+      serialInstrument.stopDemo();
       try {
         await closeMegaSerialMonitorIfOpen();
         const hexUrlToUse =
           resolvedHexUrl || (await findExistingUrl(proj.hexUrl, proj.hexFallbacks));
 
         if (!hexUrlToUse) {
-          throw new Error(
-            `Aún no se encuentra "${proj.hexUrl}". Súbelo o usa "Archivo .hex local".`
-          );
+          throw new Error('Binario .hex no localizado; utiliza "Cargar .hex local".');
         }
 
         progressWrap.classList.remove('hidden');
         progressBar.style.width = '0%';
-        const hexRes = await fetch(hexUrlToUse, { cache: 'no-cache' });
-        if (!hexRes.ok) throw new Error('No se pudo descargar el archivo .hex.');
+        serialInstrument.setConnectionState('connected', 'ISP STK500V2 • 115200 BD');
+        const hexRes = await fetch(hexUrlToUse);
+        if (!hexRes.ok) throw new Error('No se pudo leer la imagen .hex.');
         const hexText = await hexRes.text();
 
-        await flashMega2560(hexText, (pct) => (progressBar.style.width = `${pct}%`), log);
+        await flashMega2560(
+          hexText,
+          (pct) => {
+            progressBar.style.width = `${pct}%`;
+            serialInstrument.pulseTx();
+          },
+          log
+        );
+        serialInstrument.setConnectionState('idle');
       } catch (e) {
-        log(`\n[Error] ${e.message}\n`);
+        serialInstrument.setConnectionState('error');
+        serialInstrument.logSystem(`[Error STK500v2] ${e.message}`);
       }
     };
 
     const btnLocalHex = document.createElement('button');
     btnLocalHex.type = 'button';
     btnLocalHex.disabled = !supportsWebSerial;
-    btnLocalHex.innerHTML = `${ICON_SVG.folder}<span>Archivo .hex local</span>`;
+    btnLocalHex.innerHTML = `${ICON_SVG.folder}<span>Cargar .hex local</span>`;
     btnLocalHex.onclick = () => {
       localHexInput.value = '';
       localHexInput.click();
@@ -967,19 +1133,18 @@ function renderHardwareActions(proj, hasUploadedCode) {
     btnMonitor.type = 'button';
     btnMonitor.id = 'btn-mega-monitor';
     btnMonitor.disabled = !supportsWebSerial;
-    btnMonitor.className = megaMonitorPort ? 'btn-danger' : '';
+    btnMonitor.className = megaMonitorPort ? 'btn-hw-stop' : '';
     btnMonitor.innerHTML = megaMonitorPort
-      ? '<span>Cerrar puerto serie</span>'
-      : `${ICON_SVG.terminal}<span>Terminal serie</span>`;
+      ? `<span class="status-led led-stop"></span><span>Cerrar puerto UART</span>`
+      : `${ICON_SVG.terminal}<span>Conectar UART USB</span>`;
     btnMonitor.onclick = () => toggleMegaSerialMonitor();
 
     actionsEl.append(btnFlash, btnLocalHex, btnMonitor);
-    serialSendRowEl.classList.toggle('hidden', !megaMonitorPort);
   }
 }
 
 // ============================================================================
-// MONITOR SERIE PARA ARDUINO MEGA
+// MONITOR SERIE WEB SERIAL PARA ARDUINO MEGA
 // ============================================================================
 
 async function closeMegaSerialMonitorIfOpen() {
@@ -995,21 +1160,17 @@ async function closeMegaSerialMonitorIfOpen() {
     }
     await megaMonitorPort.close();
   } catch {
-    // Cierre limpio
+    // Cierre seguro
   }
   megaMonitorPort = null;
-  serialSendRowEl.classList.add('hidden');
-  consoleStatusPillEl.classList.remove('is-live');
-  consoleStatusPillEl.textContent = consoleCardEl.classList.contains('is-collapsed')
-    ? 'Inactivo'
-    : 'Abierto';
+  serialInstrument.setConnectionState('idle');
 
   const btn = document.getElementById('btn-mega-monitor');
   if (btn) {
     btn.className = '';
-    btn.innerHTML = `${ICON_SVG.terminal}<span>Terminal serie</span>`;
+    btn.innerHTML = `${ICON_SVG.terminal}<span>Conectar UART USB</span>`;
   }
-  log('[Serie] Puerto desconectado.\n');
+  serialInstrument.logSystem('[Serie] Enlace UART cerrado.');
 }
 
 async function toggleMegaSerialMonitor() {
@@ -1020,6 +1181,7 @@ async function toggleMegaSerialMonitor() {
   if (!supportsWebSerial) return;
 
   expandConsole();
+  serialInstrument.stopDemo();
   try {
     const baudRate = Number(serialBaudEl.value) || 9600;
     megaMonitorPort = await navigator.serial.requestPort();
@@ -1028,13 +1190,11 @@ async function toggleMegaSerialMonitor() {
 
     const btn = document.getElementById('btn-mega-monitor');
     if (btn) {
-      btn.className = 'btn-danger';
-      btn.innerHTML = '<span>Cerrar puerto serie</span>';
+      btn.className = 'btn-hw-stop';
+      btn.innerHTML = `<span class="status-led led-stop"></span><span>Cerrar puerto UART</span>`;
     }
-    consoleStatusPillEl.classList.add('is-live');
-    consoleStatusPillEl.textContent = `Conectado (${baudRate} bps)`;
-    serialSendRowEl.classList.remove('hidden');
-    log(`\n[Monitor Serie] Conectado a ${baudRate} bps.\n`);
+    serialInstrument.setConnectionState('connected', `ONLINE • ${baudRate} BD`);
+    serialInstrument.logSystem(`[Monitor UART] Enlace abierto a ${baudRate} Bd (8N1).`);
 
     const decoder = new TextDecoder();
     megaMonitorReader = megaMonitorPort.readable.getReader();
@@ -1042,10 +1202,10 @@ async function toggleMegaSerialMonitor() {
       while (megaMonitorPort) {
         const { value, done } = await megaMonitorReader.read();
         if (done) break;
-        if (value) log(decoder.decode(value));
+        if (value) serialInstrument.appendRxChunk(decoder.decode(value));
       }
     } catch {
-      // Cancelado por usuario
+      // Lectura interrumpida
     } finally {
       if (megaMonitorReader) {
         megaMonitorReader.releaseLock();
@@ -1054,21 +1214,13 @@ async function toggleMegaSerialMonitor() {
     }
   } catch (e) {
     megaMonitorPort = null;
-    log(`\n[Aviso Monitor Serie] ${e.message}\n`);
+    serialInstrument.setConnectionState('error');
+    serialInstrument.logSystem(`[Error UART] ${e.message}`);
   }
 }
 
-async function sendMegaSerialCommand() {
-  if (!megaMonitorWriter) return;
-  const text = serialInputEl.value;
-  if (!text) return;
-  await megaMonitorWriter.write(new TextEncoder().encode(text));
-  log(`> ${text}\n`);
-  serialInputEl.value = '';
-}
-
 // ============================================================================
-// VISOR LIGHTBOX DE ESQUEMAS CON ZOOM Y ARRASTRE
+// VISOR LIGHTBOX DE ESQUEMAS VECTORIALES / RASTER
 // ============================================================================
 
 function updateLightboxTransform() {
@@ -1084,18 +1236,10 @@ function resetLightboxZoom() {
 }
 
 function openSchematicLightbox() {
-  if (!currentSchematicSrc) return;
+  if (!hasValidGraphicSchematic || !currentSchematicSrc) return;
   lightboxTitleEl.textContent = activeProject
-    ? `Esquema — ${activeProject.titulo}`
-    : 'Esquema de conexiones';
-  lightboxImgEl.onerror = () => {
-    lightboxImgEl.onerror = null;
-    lightboxImgEl.src = createMissingSchematicSvg(
-      activeProject?.titulo || 'Proyecto',
-      activeProject?.esquemaUrl || '',
-      activeProject?.placa || 'mega'
-    );
-  };
+    ? `ESQUEMA // ${activeProject.titulo}`
+    : 'Diagrama esquemático';
   lightboxImgEl.src = currentSchematicSrc;
   lightboxStageEl.dataset.bg = BG_MODES[currentBgModeIndex];
   resetLightboxZoom();
@@ -1117,11 +1261,10 @@ function cycleSchematicBackground() {
 }
 
 // ============================================================================
-// ENLACE DE EVENTOS E INICIALIZACIÓN
+// ENLACE DE EVENTOS DE INTERFAZ
 // ============================================================================
 
 function bindEvents() {
-  // Sincronización con escena 3D
   platformCards.forEach((card) => {
     const pid = card.dataset.selectPlatform;
     card.addEventListener('mouseenter', () => sceneController?.setExternalHover(pid));
@@ -1131,6 +1274,29 @@ function bindEvents() {
 
   switchPills.forEach((pill) => {
     pill.addEventListener('click', () => selectPlatform3D(pill.dataset.switchPlatform, true));
+  });
+
+  // Controles de cámara CAD: Vista 3D vs Pinout Cenital
+  btnCam3dEl?.addEventListener('click', () => {
+    sceneController?.setTopDownMode(false);
+    syncCadCameraButtons(false);
+    if (currentPlatform) {
+      const fallbackProj =
+        visibleCatalogProjects().find((p) => p.platform === currentPlatform && p.id === activeProject?.id) ||
+        visibleCatalogProjects().find((p) => p.platform === currentPlatform);
+      previewPracticePinsOn3D(currentPlatform, fallbackProj, false);
+    }
+  });
+
+  btnCamTopdownEl?.addEventListener('click', () => {
+    sceneController?.setTopDownMode(true);
+    syncCadCameraButtons(true);
+    if (currentPlatform) {
+      const fallbackProj =
+        visibleCatalogProjects().find((p) => p.platform === currentPlatform && p.id === activeProject?.id) ||
+        visibleCatalogProjects().find((p) => p.platform === currentPlatform);
+      previewPracticePinsOn3D(currentPlatform, fallbackProj, false);
+    }
   });
 
   menuSearch.addEventListener('input', () => {
@@ -1150,12 +1316,10 @@ function bindEvents() {
     selectPlatform3D(currentPlatform || activeProject?.platform || 'arduino', true);
   });
 
-  // Navegación del navegador con Hash (Atrás / Adelante)
   window.addEventListener('hashchange', () => {
     if (!suppressHashListener) applyRouteFromLocation();
   });
 
-  // Barra lateral: buscador, filtros de plataforma y borradores
   sidebarSearchEl.addEventListener('input', () => {
     sidebarQuery = sidebarSearchEl.value;
     renderSidebarGroups();
@@ -1177,7 +1341,27 @@ function bindEvents() {
     renderSidebarGroups();
   });
 
-  // Botón Compartir / Copiar enlace directo
+  // Restaurar y copiar código del editor en vivo
+  btnResetCodeEl?.addEventListener('click', () => {
+    codeEditor.resetToOriginal();
+  });
+
+  btnCopyEl.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(codeEditor.getCode());
+      const span = btnCopyEl.querySelector('span');
+      if (span) {
+        const prev = span.textContent;
+        span.textContent = 'Copiado';
+        setTimeout(() => {
+          span.textContent = prev;
+        }, 1300);
+      }
+    } catch {
+      serialInstrument.logSystem('[Aviso] No se pudo copiar automáticamente al portapapeles.');
+    }
+  });
+
   btnShareLinkEl.addEventListener('click', async () => {
     if (!activeProject) return;
     const hash = getProjectHash(activeProject);
@@ -1194,34 +1378,15 @@ function bindEvents() {
         }, 1500);
       }
     } catch {
-      log(`\nEnlace directo: ${shareUrl}\n`);
+      serialInstrument.logSystem(`Enlace directo: ${shareUrl}`);
       expandConsole();
     }
   });
 
-  // Copiar código limpio (sin números de línea)
-  btnCopyEl.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(currentCode);
-      const span = btnCopyEl.querySelector('span');
-      if (span) {
-        const prev = span.textContent;
-        span.textContent = 'Copiado';
-        setTimeout(() => {
-          span.textContent = prev;
-        }, 1300);
-      }
-    } catch {
-      log('\n[Aviso] No se pudo copiar automáticamente al portapapeles.\n');
-    }
-  });
-
-  // Pestañas de documentación
   docTabButtons.forEach((btn) => {
     btn.addEventListener('click', () => switchDocTab(btn.dataset.docTab));
   });
 
-  // Controles de fondo y Lightbox del esquema
   btnSchematicBgEl.addEventListener('click', cycleSchematicBackground);
   lbToggleBgEl.addEventListener('click', cycleSchematicBackground);
   schematicClickTarget.addEventListener('click', openSchematicLightbox);
@@ -1229,7 +1394,7 @@ function bindEvents() {
   lbCloseEl.addEventListener('click', closeSchematicLightbox);
 
   lbZoomInEl.addEventListener('click', () => {
-    lbScale = Math.min(5, +(lbScale + 0.25).toFixed(2));
+    lbScale = Math.min(6, +(lbScale + 0.25).toFixed(2));
     updateLightboxTransform();
   });
 
@@ -1245,7 +1410,7 @@ function bindEvents() {
     (e) => {
       e.preventDefault();
       const delta = e.deltaY < 0 ? 0.18 : -0.18;
-      lbScale = Math.max(0.5, Math.min(5, +(lbScale + delta).toFixed(2)));
+      lbScale = Math.max(0.5, Math.min(6, +(lbScale + delta).toFixed(2)));
       updateLightboxTransform();
     },
     { passive: false }
@@ -1274,40 +1439,38 @@ function bindEvents() {
     }
   });
 
-  // Consola colapsable
   btnToggleConsoleEl.addEventListener('click', () => {
     const nextCollapsed = !consoleCardEl.classList.contains('is-collapsed');
     setConsoleCollapsed(nextCollapsed);
   });
 
-  btnClearLogEl.addEventListener('click', (e) => {
-    e.stopPropagation();
-    consoleEl.textContent = '';
-  });
-
-  // Carga de .hex local desde PC
   localHexInput.addEventListener('change', async () => {
     const file = localHexInput.files?.[0];
     if (!file) return;
     expandConsole();
+    serialInstrument.stopDemo();
     try {
       await closeMegaSerialMonitorIfOpen();
       progressWrap.classList.remove('hidden');
       progressBar.style.width = '0%';
+      serialInstrument.setConnectionState('connected', 'ISP STK500V2 • LOCAL');
       const hexText = await file.text();
-      log(`\n[Mega 2560] Archivo local seleccionado: ${file.name}\n`);
-      await flashMega2560(hexText, (pct) => (progressBar.style.width = `${pct}%`), log);
+      serialInstrument.logSystem(`[Mega 2560] Imagen local: ${file.name}`);
+      await flashMega2560(
+        hexText,
+        (pct) => {
+          progressBar.style.width = `${pct}%`;
+          serialInstrument.pulseTx();
+        },
+        log
+      );
+      serialInstrument.setConnectionState('idle');
     } catch (e) {
-      log(`\n[Error] ${e.message}\n`);
+      serialInstrument.setConnectionState('error');
+      serialInstrument.logSystem(`[Error STK500v2] ${e.message}`);
     }
   });
 
-  btnSerialSendEl.addEventListener('click', sendMegaSerialCommand);
-  serialInputEl.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') sendMegaSerialCommand();
-  });
-
-  // Modal de generación de reporte .docx con Gemini 4 Hydrogen
   btnOpenReportModalEl.addEventListener('click', openReportModal);
   btnCloseReportModalEl.addEventListener('click', closeReportModal);
   btnCancelReportEl.addEventListener('click', closeReportModal);
@@ -1316,7 +1479,6 @@ function bindEvents() {
   });
   reportFormEl.addEventListener('submit', handleGenerateReportSubmit);
 
-  // Tecla Escape cierra primero modales o vuelve atrás en menú 3D
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       if (!reportModalEl.classList.contains('hidden')) {
@@ -1331,7 +1493,7 @@ function bindEvents() {
 }
 
 // ============================================================================
-// GENERACIÓN DE REPORTE .DOCX CON GEMINI 4 HYDROGEN (CLOUDFLARE WORKER)
+// GENERACIÓN DE REPORTE .DOCX CON GEMINI 4 HYDROGEN
 // ============================================================================
 
 const COVER_STORAGE_KEY = 'lab_tecnm_cover_prefs_v1';
@@ -1354,7 +1516,7 @@ function loadSavedCoverPrefs() {
     if (saved.depto) repDeptoEl.value = saved.depto;
     if (saved.carrera) repCarreraEl.value = saved.carrera;
   } catch {
-    // Ignorar preferencias previas inválidas
+    // Ignorar
   }
 }
 
@@ -1371,7 +1533,7 @@ function saveCoverPrefs() {
       })
     );
   } catch {
-    // Ignorar si localStorage está bloqueado
+    // Ignorar
   }
 }
 
@@ -1394,11 +1556,9 @@ function openReportModal() {
   repExtraImagesEl.value = '';
   repStatusBoxEl.classList.add('hidden');
 
-  const hasBuiltinImg =
-    currentSchematicSrc && !currentSchematicSrc.startsWith('data:image/svg+xml');
-  repImgHintEl.textContent = hasBuiltinImg
-    ? '✓ Esta práctica ya cuenta con diagrama cargado (se incrustará automáticamente). Puedes anexar más capturas si deseas.'
-    : 'Esta práctica aún no tiene imagen en el repositorio; puedes adjuntar aquí tus capturas de Proteus o protoboard.';
+  repImgHintEl.textContent = hasValidGraphicSchematic
+    ? '✓ Esta práctica cuenta con diagrama esquemático (se incrustará automáticamente). Puedes anexar más capturas.'
+    : 'Adjunta aquí tus capturas de simulación (Proteus, EasyEDA, KiCad) o montaje en protoboard.';
 
   reportModalEl.classList.remove('hidden');
 }
@@ -1417,15 +1577,14 @@ async function handleGenerateReportSubmit(e) {
   btnSubmitReportEl.textContent = 'Generando con Gemini 4 Hydrogen...';
 
   try {
-    setReportStatus('1/3 Preparando diagramas e imágenes de la práctica...', 'info');
+    setReportStatus('1/3 Procesando diagramas e información eléctrica...', 'info');
 
-    // Reunir esquema de la práctica (si existe imagen real) + capturas adjuntadas por el alumno
     const circuitImages = [];
-    if (currentSchematicSrc && !currentSchematicSrc.startsWith('data:image/svg+xml')) {
+    if (hasValidGraphicSchematic && currentSchematicSrc) {
       try {
         circuitImages.push(await loadImageForDocx(currentSchematicSrc));
       } catch {
-        // Continuar aunque falle lectura del esquema remoto
+        // Continuar
       }
     }
 
@@ -1435,9 +1594,14 @@ async function handleGenerateReportSubmit(e) {
     }
 
     setReportStatus(
-      '2/3 Redactando Introducción, Objetivos, Materiales y Desarrollo con gemini-4-hydrogen...',
+      '2/3 Redactando Introducción, Objetivos, BOM y Desarrollo con gemini-4-hydrogen...',
       'info'
     );
+
+    const liveSourceCode = codeEditor.getCode();
+    const pinoutContext = (activeProject.pinout || [])
+      .map((r) => `- ${r.pin} [${r.senal}]: ${r.componente} (${r.notas})`)
+      .join('\n');
 
     const apiRes = await fetch('/api/generate-report', {
       method: 'POST',
@@ -1448,8 +1612,8 @@ async function handleGenerateReportSubmit(e) {
         plataformaNombre: activeProject.etiqueta,
         materia: repMateriaEl.value.trim(),
         descripcion: activeProject.descripcion,
-        notas: activeProject.notasMarkdown || '',
-        codigo: currentCode,
+        notas: `${activeProject.notasMarkdown || ''}\n\nPinout:\n${pinoutContext}`,
+        codigo: liveSourceCode,
         observacionesAlumno: repExtraNotesEl.value.trim(),
         imagenesContexto: circuitImages.slice(0, 2).map((img) => ({
           mimeType: img.mimeType,
@@ -1460,7 +1624,7 @@ async function handleGenerateReportSubmit(e) {
 
     if (apiRes.status === 404 || apiRes.status === 405) {
       throw new Error(
-        'El endpoint /api/generate-report no está activo en este servidor local estático. Despliega en Cloudflare Workers (o ejecuta `npx wrangler dev`) con tu variable privada GEMINI_API_KEY.'
+        'El endpoint /api/generate-report requiere Cloudflare Workers (`npx wrangler dev` o el sitio desplegado) con GEMINI_API_KEY.'
       );
     }
 
@@ -1471,7 +1635,7 @@ async function handleGenerateReportSubmit(e) {
       );
     }
 
-    setReportStatus('3/3 Maquetando documento oficial Word (.docx) con logos TecNM / IT Apizaco...', 'info');
+    setReportStatus('3/3 Compilando documento institucional Word (.docx)...', 'info');
 
     const cleanShortTitle = activeProject.titulo.replace(/^Práctica\s*\d+\s*:\s*/i, '').trim();
     const docxBlob = await buildInstitutionalReportDocx({
@@ -1488,7 +1652,7 @@ async function handleGenerateReportSubmit(e) {
         lugarFecha: repFechaEl.value.trim()
       },
       reportData: apiJson.report,
-      sourceCode: currentCode,
+      sourceCode: liveSourceCode,
       circuitImages,
       includeConclusion: repIncludeConclusionEl.checked
     });
@@ -1504,7 +1668,7 @@ async function handleGenerateReportSubmit(e) {
     a.remove();
     setTimeout(() => URL.revokeObjectURL(downloadUrl), 4000);
 
-    setReportStatus(`✓ ¡Listo! Se descargó "${filename}" con el formato institucional.`, 'success');
+    setReportStatus(`✓ Documento generado: "${filename}".`, 'success');
   } catch (err) {
     setReportStatus(`Error: ${err.message}`, 'error');
   } finally {
@@ -1513,6 +1677,10 @@ async function handleGenerateReportSubmit(e) {
   }
 }
 
+// ============================================================================
+// ARRANQUE DE LA APLICACIÓN Y PRECARGA EN MEMORIA
+// ============================================================================
+
 async function bootstrap() {
   try {
     const catalog = await loadProjectCatalog();
@@ -1520,8 +1688,11 @@ async function bootstrap() {
     PROYECTOS = catalog.projects;
   } catch (err) {
     console.error(err);
-    log(`[Error al cargar projects.json] ${err.message}\n`);
+    serialInstrument.logSystem(`[Error al cargar projects.json] ${err.message}`);
   }
+
+  // Precargar en memoria todos los códigos fuente (.ino / .py) para cambio instantáneo sin parpadeo
+  prefetchAllProjectCodes(PROYECTOS);
 
   activeProject = visibleCatalogProjects()[0] || PROYECTOS[0] || null;
 
@@ -1529,12 +1700,6 @@ async function bootstrap() {
   renderTagFilterChips();
   renderSidebarGroups();
   bindEvents();
-
-  // Resolver ruta inicial (si viene un enlace compartido #/arduino/practica-3 abre directo el proyecto)
-  applyRouteFromLocation();
-  if (body.dataset.view !== 'lab' && activeProject) {
-    selectProject(activeProject, false);
-  }
 
   sceneController = await initHardwareScene3D(canvas3d, {
     onHover(platformId) {
@@ -1547,7 +1712,11 @@ async function bootstrap() {
     }
   });
 
-  // Si entró directamente al laboratorio por enlace compartido, pausar WebGL de inmediato
+  applyRouteFromLocation();
+  if (body.dataset.view !== 'lab' && activeProject) {
+    selectProject(activeProject, false);
+  }
+
   if (body.dataset.view === 'lab') {
     sceneController?.setPaused(true);
   }
