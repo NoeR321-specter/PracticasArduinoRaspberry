@@ -1129,19 +1129,17 @@ function createCanvas3DFallback(canvas, callbacks) {
     rafId = requestAnimationFrame(render);
   }
 
-  canvas.addEventListener('pointerdown', (e) => {
+  const handlePointerDown2D = (e) => {
     if (mode === 'platform' && !topDownMode) {
       dragging = true;
       lastX = e.clientX;
       lastY = e.clientY;
     }
-  });
-
-  window.addEventListener('pointerup', () => {
+  };
+  const handlePointerUp2D = () => {
     dragging = false;
-  });
-
-  canvas.addEventListener('pointermove', (e) => {
+  };
+  const handlePointerMove2D = (e) => {
     if (mode === 'platform' && dragging && !topDownMode) {
       userYaw += (e.clientX - lastX) * 0.008;
       userPitch = clamp(userPitch + (e.clientY - lastY) * 0.006, -0.45, 0.45);
@@ -1164,13 +1162,17 @@ function createCanvas3DFallback(canvas, callbacks) {
         callbacks.onHover?.(found);
       }
     }
-  });
-
-  canvas.addEventListener('click', () => {
+  };
+  const handleClick2D = () => {
     if (mode === 'overview' && hoveredPlatform) {
       callbacks.onSelect?.(hoveredPlatform);
     }
-  });
+  };
+
+  canvas.addEventListener('pointerdown', handlePointerDown2D);
+  window.addEventListener('pointerup', handlePointerUp2D);
+  canvas.addEventListener('pointermove', handlePointerMove2D);
+  canvas.addEventListener('click', handleClick2D);
 
   rafId = requestAnimationFrame(render);
 
@@ -1214,6 +1216,15 @@ function createCanvas3DFallback(canvas, callbacks) {
         running = true;
         rafId = requestAnimationFrame(render);
       }
+    },
+    dispose() {
+      running = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', resize);
+      window.removeEventListener('pointerup', handlePointerUp2D);
+      canvas.removeEventListener('pointerdown', handlePointerDown2D);
+      canvas.removeEventListener('pointermove', handlePointerMove2D);
+      canvas.removeEventListener('click', handleClick2D);
     }
   };
 }
@@ -1430,7 +1441,7 @@ export async function initHardwareScene3D(canvas, callbacks = {}) {
     return null;
   }
 
-  canvas.addEventListener('pointerdown', (e) => {
+  const handlePointerDown = (e) => {
     isDragging = true;
     dragMoved = false;
     dragStartX = e.clientX;
@@ -1438,16 +1449,16 @@ export async function initHardwareScene3D(canvas, callbacks = {}) {
     if (mode === 'platform' && !topDownMode) {
       canvas.style.cursor = 'grabbing';
     }
-  });
+  };
 
-  window.addEventListener('pointerup', () => {
+  const handlePointerUp = () => {
     isDragging = false;
     if (mode === 'platform') {
       canvas.style.cursor = topDownMode ? 'default' : 'grab';
     }
-  });
+  };
 
-  canvas.addEventListener('pointermove', (e) => {
+  const handlePointerMove = (e) => {
     const rect = canvas.getBoundingClientRect();
     pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -1475,14 +1486,19 @@ export async function initHardwareScene3D(canvas, callbacks = {}) {
         callbacks.onHover?.(hitPlatform);
       }
     }
-  });
+  };
 
-  canvas.addEventListener('click', () => {
+  const handleClick = () => {
     if (dragMoved) return;
     if (mode === 'overview' && hoveredPlatform) {
       callbacks.onSelect?.(hoveredPlatform);
     }
-  });
+  };
+
+  canvas.addEventListener('pointerdown', handlePointerDown);
+  window.addEventListener('pointerup', handlePointerUp);
+  canvas.addEventListener('pointermove', handlePointerMove);
+  canvas.addEventListener('click', handleClick);
 
   function updateSceneTargets() {
     const aspect = Math.max(0.6, window.innerWidth / Math.max(1, window.innerHeight));
@@ -1698,6 +1714,16 @@ export async function initHardwareScene3D(canvas, callbacks = {}) {
         running = true;
         rafId = requestAnimationFrame(animate);
       }
+    },
+    dispose() {
+      running = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('pointerup', handlePointerUp);
+      canvas.removeEventListener('pointerdown', handlePointerDown);
+      canvas.removeEventListener('pointermove', handlePointerMove);
+      canvas.removeEventListener('click', handleClick);
+      renderer.dispose();
     }
   };
 }

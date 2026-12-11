@@ -139,7 +139,6 @@ body[data-view="lab"] .stage-3d {
   touch-action: none;
 }
 
-/* Cabecera unificada superior */
 .stage-topbar {
   position: absolute;
   top: 0;
@@ -215,7 +214,6 @@ body[data-view="platform"] .btn-ghost {
   pointer-events: none;
 }
 
-/* Encabezado editorial con respiración tipográfica */
 .hero-copy {
   position: absolute;
   top: 3.85rem;
@@ -262,7 +260,6 @@ body[data-view="platform"] .hero-copy {
   max-width: 540px;
 }
 
-/* Tarjetas inferiores de selección de arquitectura */
 .platform-dock {
   position: absolute;
   bottom: clamp(1.2rem, 2.6vh, 1.8rem);
@@ -392,7 +389,6 @@ body[data-view="platform"] .platform-dock {
   color: var(--text);
 }
 
-/* HUD de inspección CAD y selector Vista 3D / Pinout Cenital */
 .board-inspect-hud {
   position: absolute;
   left: 1.75rem;
@@ -847,7 +843,6 @@ header.lab-header p {
   min-height: calc(100vh - 68px);
 }
 
-/* Barra lateral izquierda con respiración tipográfica */
 .sidebar {
   border-right: 1px solid var(--border);
   padding: 1.15rem 1.05rem;
@@ -893,7 +888,6 @@ header.lab-header p {
   border-color: var(--border-focus);
 }
 
-/* Acordeones por Materia / Semestre */
 .project-groups {
   display: grid;
   gap: 0.7rem;
@@ -1046,7 +1040,6 @@ body[data-platform="raspberry"] #project-list button.active {
   color: var(--text-secondary);
 }
 
-/* Área principal de proyecto con mayor respiración vertical */
 .content {
   padding: 1.45rem 1.95rem 1.85rem;
   display: grid;
@@ -1078,7 +1071,6 @@ body[data-platform="raspberry"] #project-list button.active {
   line-height: 1.3;
 }
 
-/* Insignias técnicas monoespaciadas */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -1215,7 +1207,6 @@ button:disabled {
   cursor: not-allowed;
 }
 
-/* Botón primario técnico contenido (sin verde ni rojo sólido brillante) */
 button.btn-hw-primary {
   background: var(--bg-elevated);
   color: var(--text);
@@ -1270,12 +1261,6 @@ button.btn-report-export:hover:not(:disabled) {
   font-size: 0.73rem;
 }
 
-.dl-link.is-missing {
-  opacity: 0.48;
-  border-style: dashed;
-  cursor: not-allowed;
-}
-
 .progress-wrap {
   height: 4px;
   background: var(--bg-surface);
@@ -1292,7 +1277,7 @@ button.btn-report-export:hover:not(:disabled) {
 }
 
 /* ==========================================================================
-   PANELES DOBLES: EDITOR EN VIVO + TABLAS DE INGENIERÍA / ESQUEMAS
+   PANELES DOBLES: CODEMIRROR 6 + TABLAS DE INGENIERÍA / ESQUEMAS
    ========================================================================== */
 
 .grid-2 {
@@ -1364,7 +1349,6 @@ button.btn-report-export:hover:not(:disabled) {
   color: #FBBF24;
 }
 
-/* Editor de código en vivo (CodeMirror 6 + Editor síncrono en capas) */
 .code-editor-scroll {
   background: var(--bg-editor);
   overflow: auto;
@@ -1387,105 +1371,6 @@ button.btn-report-export:hover:not(:disabled) {
   min-height: 350px;
 }
 
-.live-layered-editor {
-  display: flex;
-  min-height: 350px;
-  flex: 1;
-  font-family: var(--font-mono);
-  font-size: 12.8px;
-  line-height: 1.65;
-  background: #0B0E14;
-}
-
-.live-editor-gutter {
-  display: flex;
-  flex-direction: column;
-  padding: 10px 10px 10px 8px;
-  min-width: 44px;
-  text-align: right;
-  background: #0E121A;
-  border-right: 1px solid #1E2636;
-  color: #475569;
-  user-select: none;
-  font-variant-numeric: tabular-nums;
-  flex-shrink: 0;
-}
-
-.live-editor-stage {
-  position: relative;
-  flex: 1;
-  min-width: max-content;
-}
-
-.live-editor-highlight,
-.live-editor-textarea {
-  margin: 0;
-  padding: 10px 16px 10px 12px;
-  font-family: var(--font-mono);
-  font-size: 12.8px;
-  line-height: 1.65;
-  letter-spacing: 0;
-  tab-size: 4;
-  white-space: pre;
-  border: none;
-  outline: none;
-}
-
-.live-editor-highlight {
-  color: #E2E8F0;
-  pointer-events: none;
-  min-height: 100%;
-}
-
-.live-editor-textarea {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  resize: none;
-  overflow: hidden;
-  background: transparent;
-  color: transparent;
-  caret-color: #2DD4BF;
-}
-
-.live-editor-textarea::selection {
-  background: rgba(45, 212, 191, 0.24);
-  color: transparent;
-}
-
-/* Sintaxis calibrada */
-.tok-keyword {
-  color: #C084FC;
-  font-weight: 500;
-}
-
-.tok-builtin {
-  color: #5EEAD4;
-}
-
-.tok-func {
-  color: #93C5FD;
-}
-
-.tok-string {
-  color: #86EFAC;
-}
-
-.tok-number {
-  color: #FDBA74;
-}
-
-.tok-comment {
-  color: #64748B;
-  font-style: italic;
-}
-
-.tok-preproc {
-  color: #FDA4AF;
-}
-
-/* Pestañas técnicas derechas */
 .tabs-head {
   padding: 0 0.9rem;
   min-height: 43px;
@@ -1547,7 +1432,6 @@ body[data-platform="raspberry"] .doc-tab.active::after {
   min-width: 0;
 }
 
-/* Visor de esquemas (.svg / .png) */
 .schematic-box {
   padding: 0.95rem;
   display: flex;
@@ -1605,7 +1489,7 @@ body[data-platform="raspberry"] .doc-tab.active::after {
 }
 
 /* ==========================================================================
-   TABLA DE PINOUT Y LISTA DE MATERIALES (BOM) — HOJA DE DATOS TÉCNICA
+   TABLA DE PINOUT Y LISTA DE MATERIALES (BOM)
    ========================================================================== */
 
 .pinout-panel-scroll {
@@ -1778,7 +1662,6 @@ body[data-platform="raspberry"] .sig-tag {
   flex-shrink: 0;
 }
 
-/* Especificaciones (Markdown) y Archivos */
 .markdown-body,
 .resources-body {
   padding: 1.1rem 1.2rem;
@@ -1865,7 +1748,7 @@ body[data-platform="raspberry"] .sig-tag {
 }
 
 /* ==========================================================================
-   INSTRUMENTO TERMINAL SERIE UART + SERIAL PLOTTER EN TIEMPO REAL
+   INSTRUMENTO TERMINAL SERIE UART + SERIAL PLOTTER
    ========================================================================== */
 
 .console-head {
@@ -2070,7 +1953,6 @@ body[data-platform="raspberry"] .sig-tag {
   white-space: pre-wrap;
 }
 
-/* Serial Plotter (<canvas>) */
 .serial-plotter-wrap {
   background: #0B0E14;
   display: flex;
@@ -2340,7 +2222,6 @@ body[data-platform="raspberry"] .sig-tag {
   border-top: 1px solid var(--border);
 }
 
-/* Scrollbars técnicos delgados */
 *::-webkit-scrollbar {
   width: 6px;
   height: 6px;
